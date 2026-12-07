@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G Rank — Online 1v1</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+<style>
+  :root { color-scheme: dark; --green:#00ff88; --panel:#202020; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:18px; min-height:100vh;
+    background:#111; color:#fff; font:16px system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  h1 { margin:0 0 10px; }
+  #hud {
+    display:flex; justify-content:center; align-items:center;
+    flex-wrap:wrap; gap:18px; margin:0 0 12px; text-align:center;
+  }
+  .score { color:var(--green); font-weight:800; font-size:1.15em; }
+  #status { color:#ddd; }
+  .players {
+    width:min(100%,1100px); display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;
+  }
+  .player {
+    position:relative; min-width:0; aspect-ratio:4/3; overflow:hidden;
+    border:2px solid #444; border-radius:14px; background:var(--panel);
+  }
+  .media, video, canvas {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  #userVideo, #handCanvas { transform:scaleX(-1); }
+  .name,.badge {
+    position:absolute; z-index:2; padding:5px 9px;
+    border-radius:6px; background:#0009;
+  }
+  .name { left:10px; bottom:10px; }
+  .badge { right:10px; top:10px; }
+  .idle {
+    position:absolute; inset:0; display:grid; place-items:center;
+    padding:20px; color:#bbb; text-align:center;
+  }
+  @media(max-width:680px) { .players { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <h1>G Rank — Online 1v1</h1>
+  <div id="hud">
+    <div><span id="leftName">Opponent</span>: <span id="leftScore" class="score">0</span></div>
+    <div><span id="rightName">You</span>: <span id="rightScore" class="score">0</span></div>
+    <div id="status">Connecting…</div>
+  </div>
+
+  <main class="players">
+    <!-- Opponent is on the left -->
+    <section class="player">
+      <div class="idle" id="opponentIdle">Waiting for an opponent…</div>
+      <video id="opponentVideo" autoplay playsinline muted></video>
+      <div class="name" id="opponentLabel">Opponent</div>
+      <div class="badge"><span id="leftBadge">0</span></div>
+    </section>
+
+    <!-- You are on the right -->
+    <section class="player">
+      <video id="userVideo" autoplay playsinline muted></video>
+      <canvas id="handCanvas" width="640" height="480"></canvas>
+      <div class="name">You</div>
+      <div class="badge"><span id="rightBadge">0</span></div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  // Use your Supabase Project URL and publishable key.
+  const SUPABASE_URL = "https://pvezvjojpezaaebjtjzs.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi";
+
+  const ROUND_SECONDS = 13;
+  const TOP = 0.35;
+  const BOTTOM = 0.65;
+  const $ = id => document.getElementById(id);
+
+  const statusEl = $("status");
+  const myVideo = $("userVideo");
+  const opponentVideo = $("opponentVideo");
+  const canvas = $("handCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let supabase, channel, pc, stream, hands;
+  let myId = crypto.randomUUID();
+  let opponentId = null;
+  let paired = false;
+  let started = false;
+  let activeRound = false;
+  let roundToken = null;
+  let roundEndAt = 0;
+  let timerInterval = null;
+  let wentUp = false;
+  let myScore = 0;
+  let opponentScore = 0;
+  let peerIsOfferer = false;
+  let makingOffer = false;
+
+  const ROUND_MS = ROUND_SECONDS * 1000;
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function setMyScore(value) {
+    myScore = value;
+    $("rightScore").textContent = value;
+    $("rightBadge").textContent = value;
+  }
+
+  function setOpponentScore(value) {
+    opponentScore = value;
+    $("leftScore").textContent = value;
+    $("leftBadge").textContent = value;
+  }
+
+  function drawGuides() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const [level, color] of [[TOP, "#00ff88"], [BOTTOM, "#ff4444"]]) {
+      ctx.beginPath();
+      ctx.moveTo(0, level * canvas.height);
+      ctx.lineTo(canvas.width, level * canvas.height);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function drawHand(results) {
+    drawGuides();
+    const landmarks = results.multiHandLandmarks?.[0];
+    if (!landmarks) {
+      if (activeRound) setStatus("Show your hand");
+      return;
+    }
+    drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+      color: "#00ff88", lineWidth: 3
+    });
+    drawLandmarks(ctx, landmarks, { color:"#fff", lineWidth:1, radius:4 });
+
+    if (!activeRound || !paired) return;
+    const y = landmarks[9].y;
+    if (y < TOP) {
+      wentUp = true;
+      setStatus("Move down!");
+    } else if (wentUp && y > BOTTOM) {
+      wentUp = false;
+      setMyScore(myScore + 1);
+      send({ type:"score", score:myScore });
+      setStatus("Rep! Move up again!");
+    }
+  }
+
+  function send(payload) {
+    if (!channel || !paired) return;
+    channel.send({
+      type:"broadcast",
+      event:"game",
+      payload
+    }).catch(console.error);
+  }
+
+  function setRoundClock() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (!activeRound) return;
+      const remaining = Math.max(0, Math.ceil((roundEndAt - Date.now()) / 1000));
+      setStatus(`Round: ${remaining}s`);
+      if (remaining <= 0) finishRound();
+    }, 150);
+  }
+
+  function beginRound(token, endAt) {
+    if (!paired || !token || !Number.isFinite(endAt)) return;
+    if (roundToken === token && activeRound) return;
+
+    roundToken = token;
+    roundEndAt = endAt;
+    activeRound = true;
+    wentUp = false;
+    setMyScore(0);
+    setOpponentScore(0);
+    setStatus("Round: 13s");
+    setRoundClock();
+  }
+
+  function finishRound() {
+    if (!activeRound) return;
+    activeRound = false;
+    clearInterval(timerInterval);
+    const result = myScore > opponentScore ? "You win!" :
+      myScore < opponentScore ? "Opponent wins!" : "It's a tie!";
+    setStatus(`${result} (${myScore}–${opponentScore})`);
+    send({ type:"round-ended", token:roundToken });
+  }
+
+  function maybeStartRound() {
+    if (!paired || started) return;
+    started = true;
+
+    if (myId < opponentId) {
+      const token = crypto.randomUUID();
+      const endAt = Date.now() + ROUND_MS;
+      beginRound(token, endAt);
+      send({ type:"round-start", token, endAt });
+    } else {
+      setStatus("Opponent connected — starting round…");
+    }
+  }
+
+  function createPeer() {
+    if (pc) return pc;
+
+    pc = new RTCPeerConnection({
+      iceServers: [{ urls:"stun:stun.l.google.com:19302" }]
+    });
+
+    stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+    pc.ontrack = event => {
+      opponentVideo.srcObject = event.streams[0];
+      $("opponentIdle").style.display = "none";
+      opponentVideo.play().catch(() => {});
+    };
+
+    pc.onicecandidate = event => {
+      if (event.candidate) {
+        send({ type:"ice", candidate:event.candidate });
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "connected") {
+        setStatus("Video connected — get ready!");
+      } else if (["failed","disconnected","closed"].includes(pc.connectionState)) {
+        setStatus("Opponent connection lost. Refresh to match again.");
+      }
+    };
+
+    pc.onnegotiationneeded = async () => {
+      try {
+        makingOffer = true;
+        await pc.setLocalDescription();
+        send({ type:"description", description:pc.localDescription });
+      } catch (e) {
+        console.error("Offer error:", e);
+      } finally {
+        makingOffer = false;
+      }
+    };
+
+    return pc;
+  }
+
+  async function handleSignal(message) {
+    if (!message || !message.type) return;
+
+    if (message.type === "score") {
+      if (activeRound && Number.isFinite(message.score)) {
+        setOpponentScore(message.score);
+      }
+      return;
+    }
+
+    if (message.type === "round-start") {
+      beginRound(message.token, message.endAt);
+      return;
+    }
+
+    if (message.type === "round-ended") {
+      if (message.token === roundToken) finishRound();
+      return;
+    }
+
+    if (message.type === "description") {
+      const description = message.description;
+      if (!description) return;
+      const offerCollision = description.type === "offer" &&
+        (makingOffer || pc.signalingState !== "stable");
+      const ignoreOffer = !peerIsOfferer && offerCollision;
+      if (ignoreOffer) return;
+
+      await pc.setRemoteDescription(description);
+      if (description.type === "offer") {
+        await pc.setLocalDescription();
+        send({ type:"description", description:pc.localDescription });
+      }
+      return;
+    }
+
+    if (message.type === "ice" && message.candidate) {
+      try {
+        await pc.addIceCandidate(message.candidate);
+      } catch (e) {
+        console.warn("ICE candidate ignored:", e);
+      }
+    }
+  }
+
+  async function matchWithOpponent(id) {
+    if (paired || id === myId) return;
+    opponentId = id;
+    paired = true;
+    peerIsOfferer = myId < opponentId;
+    $("opponentLabel").textContent = "Opponent";
+    $("opponentIdle").textContent = "Connecting video…";
+    setStatus("Matched! Connecting video…");
+    createPeer();
+    maybeStartRound();
+  }
+
+  async function startPresence() {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // A public lobby channel: each client announces availability and listens
+    // for another waiting player. Pairing uses a simple first-match approach.
+    channel = supabase.channel("grank-lobby-v1", {
+      config: { broadcast: { self: false } }
+    });
+
+    channel.on("broadcast", { event:"lobby" }, async ({ payload }) => {
+      if (!payload || payload.id === myId) return;
+
+      if (payload.type === "waiting" && !paired && myId < payload.id) {
+        paired = true;
+        opponentId = payload.id;
+        peerIsOfferer = myId < opponentId;
+        send({ type:"paired", id:myId });
+        $("opponentIdle").textContent = "Connecting video…";
+        setStatus("Matched! Connecting video…");
+        createPeer();
+        maybeStartRound();
+      } else if (payload.type === "paired" && payload.id === myId && !paired) {
+        await matchWithOpponent(payload.from);
+      }
+    });
+
+    channel.on("broadcast", { event:"game" }, async ({ payload }) => {
+      if (!payload || !payload.from || payload.from !== opponentId) return;
+      try { await handleSignal(payload); }
+      catch (e) { console.error("Signaling error:", e); }
+    });
+
+    const result = await channel.subscribe(async state => {
+      if (state !== "SUBSCRIBED") return;
+      setStatus("Looking for a player…");
+      await channel.send({
+        type:"broadcast",
+        event:"lobby",
+        payload:{ type:"waiting", id:myId }
+      });
+    });
+
+    if (result === "CHANNEL_ERROR" || result === "TIMED_OUT") {
+      setStatus("Could not join online lobby. Check Supabase Realtime settings.");
+    }
+  }
+
+  // Supabase Realtime adds no sender automatically; attach ours to every
+  // game message, allowing the other client to ignore unrelated broadcasts.
+  const originalSend = send;
+  send = payload => {
+    if (!channel || !paired) return;
+    channel.send({
+      type:"broadcast",
+      event:"game",
+      payload:{ ...payload, from:myId }
+    }).catch(console.error);
+  };
+
+  async function detectFrame() {
+    if (myVideo.readyState >= 2 && hands) {
+      try { await hands.send({ image:myVideo }); }
+      catch (e) { console.warn("Hand tracking frame failed:", e); }
+    }
+    requestAnimationFrame(detectFrame);
+  }
+
+  async function init() {
+    drawGuides();
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus("Camera needs HTTPS or localhost.");
+      return;
+    }
+    if (!window.supabase || !window.Hands || !window.drawConnectors) {
+      setStatus("A required script failed to load. Check your internet connection.");
+      return;
+    }
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{ width:640, height:480, facingMode:"user" },
+        audio:false
+      });
+      myVideo.srcObject = stream;
+      await myVideo.play();
+    } catch (e) {
+      console.error(e);
+      setStatus("Camera unavailable. Allow camera access and use HTTPS/localhost.");
+      return;
+    }
+
+    hands = new Hands({
+      locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+    hands.setOptions({
+      maxNumHands:1,
+      modelComplexity:0,
+      minDetectionConfidence:0.6,
+      minTrackingConfidence:0.6
+    });
+    hands.onResults(drawHand);
+
+    try {
+      await startPresence();
+      detectFrame();
+    } catch (e) {
+      console.error(e);
+      setStatus("Could not connect to Supabase Realtime.");
+    }
+  }
+
+  window.addEventListener("beforeunload", () => {
+    clearInterval(timerInterval);
+    if (channel) supabase.removeChannel(channel);
+    if (pc) pc.close();
+    if (stream) stream.getTracks().forEach(track => track.stop());
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
