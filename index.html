@@ -96,6 +96,7 @@
   let myId = crypto.randomUUID();
   let opponentId = null;
   let paired = false;
+  let pairingLocked = false;
   let started = false;
   let activeRound = false;
   let roundToken = null;
@@ -104,8 +105,6 @@
   let wentUp = false;
   let myScore = 0;
   let opponentScore = 0;
-  let peerIsOfferer = false;
-  let makingOffer = false;
 
   const ROUND_MS = ROUND_SECONDS * 1000;
 
@@ -162,13 +161,17 @@
     }
   }
 
-  function send(payload) {
+  async function send(payload) {
     if (!channel || !paired) return;
-    channel.send({
-      type:"broadcast",
-      event:"game",
-      payload
-    }).catch(console.error);
+    try {
+      await channel.send({
+        type:"broadcast",
+        event:"game",
+        payload:{ ...payload, from:myId }
+      });
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   function setRoundClock() {
@@ -215,7 +218,7 @@
       beginRound(token, endAt);
       send({ type:"round-start", token, endAt });
     } else {
-      setStatus("Opponent connected — starting round…");
+      setStatus("Matched — waiting for round…");
     }
   }
 
@@ -223,10 +226,15 @@
     if (pc) return pc;
 
     pc = new RTCPeerConnection({
-      iceServers: [{ urls:"stun:stun.l.google.com:19302" }]
+      iceServers: [
+        { urls:"stun:stun.l.google.com:19302" },
+        { urls:"stun:stun1.l.google.com:19302" }
+      ]
     });
 
-    stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    if (stream) {
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    }
 
     pc.ontrack = event => {
       opponentVideo.srcObject = event.streams[0];
@@ -250,13 +258,10 @@
 
     pc.onnegotiationneeded = async () => {
       try {
-        makingOffer = true;
         await pc.setLocalDescription();
-        send({ type:"description", description:pc.localDescription });
+        await send({ type:"description", description:pc.localDescription });
       } catch (e) {
         console.error("Offer error:", e);
-      } finally {
-        makingOffer = false;
       }
     };
 
@@ -283,18 +288,21 @@
       return;
     }
 
+    if (!pc) createPeer();
+
     if (message.type === "description") {
       const description = message.description;
       if (!description) return;
+
       const offerCollision = description.type === "offer" &&
-        (makingOffer || pc.signalingState !== "stable");
-      const ignoreOffer = !peerIsOfferer && offerCollision;
-      if (ignoreOffer) return;
+        pc.signalingState !== "stable";
+      const polite = myId > opponentId;
+      if (offerCollision && !polite) return;
 
       await pc.setRemoteDescription(description);
       if (description.type === "offer") {
         await pc.setLocalDescription();
-        send({ type:"description", description:pc.localDescription });
+        await send({ type:"description", description:pc.localDescription });
       }
       return;
     }
@@ -309,13 +317,16 @@
   }
 
   async function matchWithOpponent(id) {
-    if (paired || id === myId) return;
+    if (pairingLocked || !id || id === myId) return;
+
+    pairingLocked = true;
     opponentId = id;
     paired = true;
-    peerIsOfferer = myId < opponentId;
+
     $("opponentLabel").textContent = "Opponent";
     $("opponentIdle").textContent = "Connecting video…";
     setStatus("Matched! Connecting video…");
+
     createPeer();
     maybeStartRound();
   }
@@ -323,43 +334,62 @@
   async function startPresence() {
     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // A public lobby channel: each client announces availability and listens
-    // for another waiting player. Pairing uses a simple first-match approach.
-    channel = supabase.channel("grank-lobby-v1", {
+    channel = supabase.channel("grank-lobby-v3", {
       config: { broadcast: { self: false } }
     });
 
     channel.on("broadcast", { event:"lobby" }, async ({ payload }) => {
-      if (!payload || payload.id === myId) return;
+      if (!payload) return;
 
-      if (payload.type === "waiting" && !paired && myId < payload.id) {
-        paired = true;
-        opponentId = payload.id;
-        peerIsOfferer = myId < opponentId;
-        send({ type:"paired", id:myId });
-        $("opponentIdle").textContent = "Connecting video…";
-        setStatus("Matched! Connecting video…");
-        createPeer();
-        maybeStartRound();
-      } else if (payload.type === "paired" && payload.id === myId && !paired) {
+      if (payload.type === "waiting" && !pairingLocked) {
+        // The lower UUID initiates the pair and sends a directed confirmation.
+        if (myId < payload.id) {
+          await matchWithOpponent(payload.id);
+
+          await channel.send({
+            type:"broadcast",
+            event:"lobby",
+            payload:{ type:"paired", id:payload.id, from:myId }
+          });
+        }
+        return;
+      }
+
+      if (payload.type === "paired" &&
+          payload.id === myId &&
+          payload.from &&
+          !pairingLocked) {
         await matchWithOpponent(payload.from);
       }
     });
 
     channel.on("broadcast", { event:"game" }, async ({ payload }) => {
       if (!payload || !payload.from || payload.from !== opponentId) return;
-      try { await handleSignal(payload); }
-      catch (e) { console.error("Signaling error:", e); }
+      try {
+        await handleSignal(payload);
+      } catch (e) {
+        console.error("Signaling error:", e);
+      }
     });
 
     const result = await channel.subscribe(async state => {
       if (state !== "SUBSCRIBED") return;
+
       setStatus("Looking for a player…");
-      await channel.send({
-        type:"broadcast",
-        event:"lobby",
-        payload:{ type:"waiting", id:myId }
-      });
+
+      const announce = () => {
+        if (!pairingLocked) {
+          channel.send({
+            type:"broadcast",
+            event:"lobby",
+            payload:{ type:"waiting", id:myId }
+          }).catch(console.error);
+        }
+      };
+
+      announce();
+      setTimeout(announce, 1000);
+      setTimeout(announce, 3000);
     });
 
     if (result === "CHANNEL_ERROR" || result === "TIMED_OUT") {
@@ -367,22 +397,13 @@
     }
   }
 
-  // Supabase Realtime adds no sender automatically; attach ours to every
-  // game message, allowing the other client to ignore unrelated broadcasts.
-  const originalSend = send;
-  send = payload => {
-    if (!channel || !paired) return;
-    channel.send({
-      type:"broadcast",
-      event:"game",
-      payload:{ ...payload, from:myId }
-    }).catch(console.error);
-  };
-
   async function detectFrame() {
     if (myVideo.readyState >= 2 && hands) {
-      try { await hands.send({ image:myVideo }); }
-      catch (e) { console.warn("Hand tracking frame failed:", e); }
+      try {
+        await hands.send({ image:myVideo });
+      } catch (e) {
+        console.warn("Hand tracking frame failed:", e);
+      }
     }
     requestAnimationFrame(detectFrame);
   }
