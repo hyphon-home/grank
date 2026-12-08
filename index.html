@@ -1,513 +1,444 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0911">
-<title>gRANK FULL v0.8.1</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script><script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0911">
+<title>gRANK FULL v0.9.0</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#0b0911;--panel:#15121e;--panel2:#1d1929;--line:#302a3d;--purple:#9b83ff;--purple2:#7554ed;--muted:#aaa3b8;--green:#47d99a;--orange:#FF2B00;--red:#ff6677;--white:#f6f3ff}
+:root{
+  color-scheme:dark;
+  --bg:#0b0911;
+  --panel:#15121e;
+  --panel2:#1d1929;
+  --line:#302a3d;
+  --purple:#9b83ff;
+  --purple2:#7554ed;
+  --muted:#aaa3b8;
+  --green:#47d99a;
+  --orange:#FF2B00;
+  --red:#ff6677;
+  --white:#f6f3ff
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2a2050 0,transparent 52%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% -20%,#2a2050 0,transparent 52%),var(--bg);
+  color:var(--white);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
 .shell{max-width:1120px;margin:auto;padding:22px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.logo{font-size:21px;font-weight:900;letter-spacing:-.7px}.logo b{color:var(--purple)}
-.profile{border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--white);padding:9px 13px}
-.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:19px}
+.logo{font-size:21px;font-weight:900;letter-spacing:-.7px}
+.logo b{color:var(--purple)}
+.profile{
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--panel);
+  color:var(--white);
+  padding:9px 13px
+}
+.card{
+  background:linear-gradient(145deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:19px
+}
 .overview{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .summary{display:flex;justify-content:space-between;gap:18px}
 .summary h2{margin:2px 0 0;font-size:20px}
-.label,small,.muted{color:var(--muted)}
-.progress{height:7px;background:#312b3f;border-radius:20px;margin-top:12px;overflow:hidden}
-.progress i{display:block;width:0;height:100%;background:var(--purple);transition:width .25s}
+small,.muted{color:var(--muted)}
+.progress{
+  height:7px;
+  background:#312b3f;
+  border-radius:20px;
+  margin-top:12px;
+  overflow:hidden
+}
+.progress i{
+  display:block;
+  width:0;
+  height:100%;
+  background:var(--purple);
+  transition:width .25s
+}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
 .mode{display:flex;flex-direction:column;min-height:215px}
 .mode h2{font-size:19px;margin:8px 0}
 .mode p{color:var(--muted);margin:0 0 15px;flex:1}
 .online{float:right;color:var(--muted);font-size:12px}
-.help{display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid #8277a0;border-radius:50%;font-size:12px;color:var(--purple);cursor:help;vertical-align:middle}
-.action,.primary,.secondary{padding:11px 14px;border:0;border-radius:10px;font-weight:800}
+.help{
+  display:inline-grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border:1px solid #8277a0;
+  border-radius:50%;
+  font-size:12px;
+  color:var(--purple);
+  cursor:help;
+  vertical-align:middle
+}
+.action,.primary,.secondary{
+  padding:11px 14px;
+  border:0;
+  border-radius:10px;
+  font-weight:800
+}
 .action{width:100%;margin-top:auto}
-.casual{background:var(--green);color:#082218}.ranked{background:var(--orange);color:#2c1904}.private{background:var(--purple2);color:white}
+.casual{background:var(--green);color:#082218}
+.ranked{background:var(--orange);color:#2c1904}
+.private{background:var(--purple2);color:white}
 .primary{background:var(--purple2);color:white}
-.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--white)}
-.full{width:100%}.lookup{margin-top:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 1px;border-bottom:1px solid var(--line)}
+.secondary{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--white)
+}
+.full{width:100%}
+.lookup{margin-top:14px}
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:9px 1px;
+  border-bottom:1px solid var(--line)
+}
 .row:last-child{border-bottom:0}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#100e16;color:var(--white);outline:0}
+input,select{
+  width:100%;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#100e16;
+  color:var(--white);
+  outline:0
+}
 input:focus,select:focus{border-color:var(--purple)}
-.search{display:flex;gap:8px}.search input{flex:1}
-.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#08070ddd;backdrop-filter:blur(10px)}
+.search{display:flex;gap:8px}
+.search input{flex:1}
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:#08070ddd;
+  backdrop-filter:blur(10px)
+}
 .hidden{display:none!important}
-.modal{width:min(440px,100%);max-height:90vh;overflow:auto;background:#171421;border:1px solid var(--line);border-radius:19px;padding:23px;box-shadow:0 25px 90px #0009}
+.modal{
+  width:min(440px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:#171421;
+  border:1px solid var(--line);
+  border-radius:19px;
+  padding:23px;
+  box-shadow:0 25px 90px #0009
+}
 .modal h1,.modal h2{margin:0 0 12px}
 .how-modal{width:min(760px,100%)}
-.field{margin:12px 0}.field label{display:block;color:var(--muted);margin-bottom:6px}
+.field{margin:12px 0}
+.field label{display:block;color:var(--muted);margin-bottom:6px}
 .tabs{display:flex;gap:8px;margin:12px 0}
-.tabs button{flex:1;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--panel);color:var(--muted)}
+.tabs button{
+  flex:1;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px;
+  background:var(--panel);
+  color:var(--muted)
+}
 .tabs .selected{color:white;border-color:var(--purple)}
 .error{color:#ff8585;min-height:20px}
-.spinner{width:52px;height:52px;margin:14px auto;border:5px solid #342e46;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
+.spinner{
+  width:52px;
+  height:52px;
+  margin:14px auto;
+  border:5px solid #342e46;
+  border-top-color:var(--purple);
+  border-radius:50%;
+  animation:spin .8s linear infinite
+}
 @keyframes spin{to{transform:rotate(360deg)}}
 .arena{max-width:1080px;margin:auto;padding:10px 20px 30px}
-.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.hud{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:12px;
+  align-items:center;
+  margin-bottom:12px
+}
 .hud>div:last-child{text-align:right}
 .score{color:var(--purple);font-size:28px;font-weight:900}
 .clock{text-align:center;font-size:20px;font-weight:800}
 .players{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.player{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#171421}
-.player video,.player canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.player canvas{z-index:2}
+.player{
+  position:relative;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#171421
+}
+.player video,.player canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover
+}
+.player canvas{z-index:2;cursor:crosshair}
 .mirror{transform:scaleX(-1)}
-.tag{position:absolute;z-index:3;left:11px;bottom:11px;background:#09080ddd;padding:7px 10px;border-radius:9px;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{position:absolute;z-index:3;right:11px;top:11px;background:#09080ddd;padding:6px 10px;border-radius:9px}
-.idle{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
-.result{text-align:center}.trophy{font-size:44px}.xp{color:var(--green);font-weight:800}.rankup{color:var(--orange);font-weight:800}
-.room-code{font-size:34px;letter-spacing:7px;color:var(--purple);font-weight:900}
-.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.guide-box{border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:12px;background:#100e16;padding:13px}
-.guide-box h3{margin:0 0 5px;font-size:16px}.guide-box p{margin:0;color:var(--muted)}
-.guide-green{border-left-color:var(--green)}.guide-orange{border-left-color:#ff9b4a}
-.guide-red{border-left-color:var(--red)}.guide-blue{border-left-color:#63b7ff}
-.rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
-.rank-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#100e16}
-.rank-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#30274a;color:var(--purple);font-weight:900}
-.rank-card:last-child{border-color:#765b22;background:#211b10}.rank-card:last-child .rank-number{background:#594319;color:#ffd56a}
-.hand-status{position:absolute;z-index:4;top:11px;left:50%;transform:translateX(-50%);background:#09080ddd;border:1px solid #ffffff22;border-radius:999px;padding:5px 10px;color:#fff;font-size:12px;white-space:nowrap}
-@media(max-width:720px){.shell{padding:14px}.modes{grid-template-columns:1fr}.mode{min-height:180px}.overview{grid-template-columns:1fr}.players{grid-template-columns:1fr}.arena{padding:6px 14px 24px}.top{margin-bottom:14px}.guide-grid,.rank-grid{grid-template-columns:1fr}}
+.tag{
+  position:absolute;
+  z-index:3;
+  left:11px;
+  bottom:11px;
+  background:#09080ddd;
+  padding:7px 10px;
+  border-radius:9px;
+  max-width:80%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.badge{
+  position:absolute;
+  z-index:3;
+  right:11px;
+  top:11px;
+  background:#09080ddd;
+  padding:6px 10px;
+  border-radius:9px
+}
+.idle{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:var(--muted)
+}
+.result{text-align:center}
+.trophy{font-size:44px}
+.xp{color:var(--green);font-weight:800}
+.rankup{color:var(--orange);font-weight:800}
+.room-code{
+  font-size:34px;
+  letter-spacing:7px;
+  color:var(--purple);
+  font-weight:900
+}
+.guide-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0
+}
+.guide-box{
+  border:1px solid var(--line);
+  border-left:4px solid var(--purple);
+  border-radius:12px;
+  background:#100e16;
+  padding:13px
+}
+.guide-box h3{margin:0 0 5px;font-size:16px}
+.guide-box p{margin:0;color:var(--muted)}
+.guide-green{border-left-color:var(--green)}
+.guide-orange{border-left-color:#ff9b4a}
+.guide-red{border-left-color:var(--red)}
+.guide-blue{border-left-color:#63b7ff}
+.rank-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:10px 0 14px
+}
+.rank-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 11px;
+  background:#100e16
+}
+.rank-number{
+  display:grid;
+  place-items:center;
+  flex:0 0 30px;
+  height:30px;
+  border-radius:9px;
+  background:#30274a;
+  color:var(--purple);
+  font-weight:900
+}
+.rank-card:last-child{
+  border-color:#765b22;
+  background:#211b10
+}
+.rank-card:last-child .rank-number{
+  background:#594319;
+  color:#ffd56a
+}
+.hand-status{
+  position:absolute;
+  z-index:4;
+  top:11px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#09080ddd;
+  border:1px solid #ffffff22;
+  border-radius:999px;
+  padding:5px 10px;
+  color:#fff;
+  font-size:12px;
+  white-space:nowrap
+}
+.calibrate{
+  position:absolute;
+  z-index:5;
+  right:10px;
+  bottom:58px;
+  padding:7px 10px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#171421ee;
+  color:var(--white);
+  font-weight:700
+}
+@media(max-width:720px){
+  .shell{padding:14px}
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:180px}
+  .overview{grid-template-columns:1fr}
+  .players{grid-template-columns:1fr}
+  .arena{padding:6px 14px 24px}
+  .top{margin-bottom:14px}
+  .guide-grid,.rank-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
 <div class="shell" id="menu">
-<header class="top"><div class="logo">G <b>RANK</b></div><button class="profile" id="profileButton">Log in</button></header>
-<section class="overview">
-<div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress"><i id="xpbar"></i></div><div class="summary" style="margin-top:7px"><small id="xptext">Log in to play</small><small id="rankprogress"></small></div></div>
-<div class="card"><h2 style="margin:0 0 5px">Ready to compete?</h2><span class="muted">Keep your hand visible and move it up and down to score reps.</span><p style="margin:12px 0 0"><button class="secondary" id="howOpen">How to play <span class="help">?</span></button></p></div>
-</section>
-<section class="modes">
-<article class="card mode"><span class="online" id="casualOnline">— online</span><h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +100 XP per game and +1,000 XP for a win.">?</span></h2><p>Quick matches without affecting your rank.</p><button class="action casual" data-queue="casual">Find Casual Match</button></article>
-<article class="card mode"><span class="online" id="rankedOnline">— online</span><h2>Ranked Battle <span class="help" title="1v1 · A win advances one of five steps. Lose four times before step 5 to drop one rank. Grandmaster is protected.">?</span></h2><p>Climb seven ranks, from Bronze Beater to Grandmaster.</p><button class="action ranked" data-queue="ranked">Find Ranked Match</button></article>
-<article class="card mode"><span class="online" id="privateOnline">— online</span><h2>Private Battle <span class="help" title="Use a 3-digit room code; choose 1v1 or 2v2 and round length.">?</span></h2><p>Set up a private room and invite friends.</p><button class="action private" id="privateOpen">Private Lobby</button></article>
-</section>
-<section class="card lookup"><h2 style="margin:0 0 10px">Player lookup <span class="help" title="Search profiles in the shared online leaderboard.">?</span></h2><div class="search"><input id="lookup" placeholder="Username"><button class="secondary" id="lookupButton">Search</button></div><div id="lookupResult"></div></section>
-<section class="card lookup"><h2 style="margin:0 0 8px">Global leaderboard</h2><div id="leaderboard" class="muted">Loading online leaderboard…</div></section>
+  <header class="top">
+    <div class="logo">G <b>RANK</b></div>
+    <button class="profile" id="profileButton">Log in</button>
+  </header>
+
+  <section class="overview">
+    <div class="card">
+      <div class="summary">
+        <div>
+          <small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small>
+          <h2 id="level">—</h2>
+        </div>
+        <div style="text-align:right">
+          <small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small>
+          <h2 id="rank">—</h2>
+        </div>
+      </div>
+      <div class="progress"><i id="xpbar"></i></div>
+      <div class="summary" style="margin-top:7px">
+        <small id="xptext">Log in to play</small>
+        <small id="rankprogress"></small>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 5px">Ready to compete?</h2>
+      <span class="muted">Calibrate your palm, then move it up and down to score reps.</span>
+      <p style="margin:12px 0 0">
+        <button class="secondary" id="howOpen">How to play <span class="help">?</span></button>
+      </p>
+    </div>
+  </section>
+
+  <section class="modes">
+    <article class="card mode">
+      <span class="online" id="casualOnline">0 matchmaking</span>
+      <h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +100 XP per game and +1,000 XP for a win.">?</span></h2>
+      <p>Quick matches without affecting your rank.</p>
+      <button class="action casual" data-queue="casual">Find Casual Match</button>
+    </article>
+
+    <article class="card mode">
+      <span class="online" id="rankedOnline">0 matchmaking</span>
+      <h2>Ranked Battle <span class="help" title="1v1 · A win advances one of five steps. Lose four times before step 5 to drop one rank. Grandmaster is protected.">?</span></h2>
+      <p>Climb seven ranks, from Bronze Beater to Grandmaster.</p>
+      <button class="action ranked" data-queue="ranked">Find Ranked Match</button>
+    </article>
+
+    <article class="card mode">
+      <span class="online" id="privateOnline">0 online</span>
+      <h2>Private Battle <span class="help" title="Use a 3-digit room code; choose 1v1 or 2v2 and round length.">?</span></h2>
+      <p>Set up a private room and invite friends.</p>
+      <button class="action private" id="privateOpen">Private Lobby</button>
+    </article>
+  </section>
+
+  <section class="card lookup">
+    <h2 style="margin:0 0 10px">Player lookup <span class="help" title="Search profiles in the shared online leaderboard.">?</span></h2>
+    <div class="search">
+      <input id="lookup" placeholder="Username">
+      <button class="secondary" id="lookupButton">Search</button>
+    </div>
+    <div id="lookupResult"></div>
+  </section>
+
+  <section class="card lookup">
+    <h2 style="margin:0 0 8px">Global leaderboard</h2>
+    <div id="leaderboard" class="muted">Loading online leaderboard…</div>
+  </section>
 </div>
 
 <main class="arena hidden" id="arena">
-<div class="hud"><div><span id="leftName">Opponent</span><br><span class="score" id="leftScore">0</span></div><div class="clock" id="clock">Connecting…</div><div><span id="rightName">You</span><br><span class="score" id="rightScore">0</span></div></div>
-<div class="players">
-<section class="player"><div class="idle" id="idle">Connecting to opponent…</div><video id="opVideo" autoplay playsinline muted></video><span class="tag" id="opTag">Opponent</span><span class="badge" id="opBadge">0</span></section>
-<section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><canvas id="canvas" class="mirror" width="640" height="480"></canvas><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
-</div>
+  <div class="hud">
+    <div><span id="leftName">Opponent</span><br><span class="score" id="leftScore">0</span></div>
+    <div class="clock" id="clock">Connecting…</div>
+    <div><span id="rightName">You</span><br><span class="score" id="rightScore">0</span></div>
+  </div>
+
+  <div class="players">
+    <section class="player">
+      <div class="idle" id="idle">Connecting to opponent…</div>
+      <video id="opVideo" autoplay playsinline muted></video>
+      <span class="tag" id="opTag">Opponent</span>
+      <span class="badge" id="opBadge">0</span>
+    </section>
+
+    <section class="player">
+      <video id="myVideo" class="mirror" autoplay playsinline muted></video>
+      <canvas id="canvas" width="640" height="480"></canvas>
+      <span class="hand-status" id="handStatus">Click Calibrate hand, then click the center of your palm</span>
+      <button class="calibrate" id="calibrateHand" type="button">Calibrate hand</button>
+      <span class="tag" id="myTag">You</span>
+      <span class="badge" id="myBadge">0</span>
+    </section>
+  </div>
 </main>
 
-<div class="overlay hidden" id="auth"><div class="modal"><h1>Welcome to G Rank</h1><p class="muted">Your profile is saved on this browser.</p><div class="tabs"><button id="loginTab" class="selected">Log in</button><button id="createTab">Create account</button></div><form id="authForm"><div class="field"><label>Username</label><input id="username" maxlength="20" autocomplete="username" required></div><div class="field"><label>4-digit PIN</label><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div><div class="field hidden" id="confirmWrap"><label>Confirm PIN</label><input id="pinConfirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></div><p class="error" id="authError"></p><button class="primary full" id="authSubmit">Continue</button></form></div></div>
+<div class="overlay hidden" id="auth">
+  <div class="modal">
+    <h1>Welcome to G Rank</h1>
+    <p class="muted">Your profile is saved on this browser.</p>
 
-<div class="overlay hidden" id="how"><div class="modal how-modal">
-<h2>How to play G Rank</h2>
-<p class="muted">One completed up-and-down hand movement is one rep. Keep your palm in view of the camera for the whole movement.</p>
-<div class="guide-grid">
-<div class="guide-box guide-green"><h3>🟢 1. Set up</h3><p>Allow camera access, sit or stand where your hand is visible, and keep the camera steady. The camera preview should show your hand and the tracking overlay.</p></div>
-<div class="guide-box guide-blue"><h3>🔵 2. Start low</h3><p>Hold your hand where you can move it comfortably. The game finds the center of your palm; it does not depend on a particular fingertip.</p></div>
-<div class="guide-box guide-orange"><h3>🟠 3. Move up</h3><p>Raise your hand at least 60 camera pixels from its starting center. The status label changes when the upward movement is detected.</p></div>
-<div class="guide-box guide-red"><h3>🔴 4. Move back down</h3><p>Lower your hand at least 60 pixels from the highest point reached. That completes one rep and adds one point. Repeat before the timer ends.</p></div>
-</div>
-<h3 style="margin:16px 0 6px">Ranks and ranked progress</h3>
-<p class="muted">There are seven ranks. Each of the first six has five steps. A ranked win moves up one step; winning at step 5 promotes you to step 1 of the next rank. Four ranked losses before reaching step 5 drop you one rank. Grandmaster is protected from rank loss.</p>
-<div class="rank-grid">
-<div class="rank-card"><span class="rank-number">1</span><b>Bronze Beater</b></div>
-<div class="rank-card"><span class="rank-number">2</span><b>Silver Swooner</b></div>
-<div class="rank-card"><span class="rank-number">3</span><b>Golden Gooner</b></div>
-<div class="rank-card"><span class="rank-number">4</span><b>Emerald Edger</b></div>
-<div class="rank-card"><span class="rank-number">5</span><b>Diamond Didi</b></div>
-<div class="rank-card"><span class="rank-number">6</span><b>Platinum Predictable</b></div>
-<div class="rank-card"><span class="rank-number">7</span><b>Grandmaster · protected</b></div>
-</div>
-<div class="guide-grid">
-<div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 100 XP for a completed game and a 1,000 XP win bonus.</p></div>
-<div class="guide-box guide-orange"><h3>Ranked</h3><p>1v1 for 14.5 seconds. Compare reps to win and progress through the ranks and their five steps.</p></div>
-<div class="guide-box guide-blue"><h3>Private</h3><p>Create a 3-digit room code and select a 1v1 or 2v2 format and round length. Share the code with friends. The room starts when it has the selected player count.</p></div>
-<div class="guide-box"><h3>XP and levels</h3><p>Levels 1–3 require 4,000 XP each; later levels require 8,500 XP each. At level 99 your name shows “99 [MAX]”.</p></div>
-</div>
-<p class="muted">Profiles used to log in are still stored in this browser. The global leaderboard stores public usernames and scores in Supabase; with public database write access, users can alter leaderboard records. Do not use this setup as secure authentication or trusted competitive scoring.</p>
-<button class="primary full" id="howClose">Close</button>
-</div></div>
+    <div class="tabs">
+      <button id="loginTab" class="selected">Log in</button>
+      <button id="createTab">Create account</button>
+    </div>
 
-<div class="overlay hidden" id="private"><div class="modal"><h2>Private Battle</h2><div class="tabs"><button class="selected" id="joinTab">Join room</button><button id="hostTab">Create room</button></div><div id="joinPane"><div class="field"><label>3-digit room code</label><input id="joinCode" maxlength="3" inputmode="numeric" placeholder="123"></div><button class="primary full" id="joinRoom">Join room</button></div><div id="hostPane" class="hidden"><div class="field"><label>Team format</label><select id="format"><option value="2">1v1 (2 players)</option><option value="4">2v2 (4 players)</option></select></div><div class="field"><label>Round duration</label><select id="duration"><option value="10">10 seconds</option><option value="14.5" selected>14.5 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></div><button class="primary full" id="createRoom">Create room</button></div><button class="secondary full" style="margin-top:9px" id="privateClose">Cancel</button><p class="error" id="privateError"></p></div></div>
-<div class="overlay hidden" id="matching"><div class="modal" style="text-align:center"><div class="spinner"></div><h2 id="matchingTitle">Finding a match</h2><p class="muted" id="matchingText">Searching for an opponent…</p><button class="secondary" id="cancel">Cancel</button></div></div>
-<div class="overlay hidden" id="roomWaiting"><div class="modal" style="text-align:center"><h2>Private room</h2><div class="room-code" id="codeDisplay"></div><p class="muted" id="roomState">Waiting for players…</p><div class="spinner"></div><button class="secondary" id="roomLeave">Leave room</button></div></div>
-<div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🏆</div><h1 id="resultTitle">Victory</h1><p id="resultScore"></p><p class="xp" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
-
-<script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id),RANKS=['Bronze Beater','Silver Swooner','Golden Gooner','Emerald Edger','Diamond Didi','Platinum Predictable','Grandmaster'],SUPABASE_URL='https://pvezvjojpezaaebjtjzs.supabase.co',SUPABASE_KEY='sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi';
-const HAND_MOVE_PIXELS=60;
-let me=null,db=null,lobby=null,room=null,roomCode=null,isHost=false,stream=null,hands=null,peer=null,uid=crypto.randomUUID(),opponent=null,mode='casual',duration=14500,format=2,paired=false,active=false,roundId=null,score=0,otherScore=0,clockTimer=null,raf=0,createAccount=false,handCycleStartY=null,handPeakY=null,handPhase='down',detecting=false;
-
-const accounts=()=>{try{return JSON.parse(localStorage.getItem('grankProfiles')||'{}')}catch{return{}}},saveAccounts=x=>localStorage.setItem('grankProfiles',JSON.stringify(x));
-function xpNeed(l){return l<=3?4000:8500}
-function progress(xp){let lv=1,rest=Math.max(0,xp||0);while(lv<99&&rest>=xpNeed(lv)){rest-=xpNeed(lv);lv++}return{lv,rest,need:lv<99?xpNeed(lv):0}}
-function lvl(a){return progress(a.xp).lv}
-function levelText(a){return lvl(a)>=99?'99 [MAX]':String(lvl(a))}
-function rankText(a){return a.rank>=6?'Grandmaster':`${RANKS[a.rank||0]} ${a.step||1}`}
-
-function refresh(){
-  if(!me)return;
-  const p=progress(me.xp);
-  $('profileButton').textContent=`${me.username} · Lv ${levelText(me)}`;
-  $('level').textContent=levelText(me);
-  $('rank').textContent=rankText(me);
-  $('xptext').textContent=p.lv===99?'Maximum level reached':`${p.rest.toLocaleString()} / ${p.need.toLocaleString()} XP`;
-  $('xpbar').style.width=`${p.lv===99?100:p.rest/p.need*100}%`;
-  $('rankprogress').textContent=me.rank>=6?'MAX RANK':`Step ${me.step||1} / 5`;
-  renderBoard();
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-async function ensureDb(){
-  if(!window.supabase)throw Error('Supabase library did not load.');
-  if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-}
-function profileRow(a){
-  return{username_key:a.username.toLowerCase(),username:a.username,xp:Number(a.xp)||0,rank:Number(a.rank)||0,step:Number(a.step)||1,losses:Number(a.losses)||0,updated_at:new Date().toISOString()};
-}
-async function syncProfile(a){
-  await ensureDb();
-  const{error}=await db.from('grank_profiles').upsert(profileRow(a),{onConflict:'username_key'});
-  if(error)throw error;
-}
-async function renderBoard(){
-  const target=$('leaderboard');
-  target.textContent='Loading online leaderboard…';
-  try{
-    await ensureDb();
-    const{data,error}=await db.from('grank_profiles').select('username,xp,rank,step,losses').order('xp',{ascending:false}).limit(10);
-    if(error)throw error;
-    target.innerHTML=(data||[]).map((a,i)=>`<div class="row"><b>${i+1}. ${escapeHtml(a.username)}</b><span>Lv ${levelText(a)} · ${escapeHtml(rankText(a))}</span></div>`).join('')||'No online profiles yet.';
-  }catch(e){
-    target.textContent='Online leaderboard unavailable. Check the Supabase table and public read policy.';
-    console.error('Leaderboard load failed:',e);
-  }
-}
-function writeMe(){
-  const all=accounts();
-  all[me.username.toLowerCase()]=me;
-  saveAccounts(all);
-  refresh();
-  syncProfile(me).then(renderBoard).catch(e=>{
-    console.error('Profile sync failed:',e);
-    $('leaderboard').textContent='Could not save your score online. Check the Supabase table and write policies.';
-  });
-}
-function login(){
-  const s=JSON.parse(localStorage.getItem('grankRemember')||'null');
-  if(s){const a=accounts()[s.name];if(a&&a.pinHash===s.hash){me=a;refresh();return}}
-  $('auth').classList.remove('hidden');
-}
-async function hashPin(pin){
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));
-  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-}
-
-$('loginTab').onclick=()=>{createAccount=false;$('loginTab').classList.add('selected');$('createTab').classList.remove('selected');$('confirmWrap').classList.add('hidden')};
-$('createTab').onclick=()=>{createAccount=true;$('createTab').classList.add('selected');$('loginTab').classList.remove('selected');$('confirmWrap').classList.remove('hidden')};
-$('authForm').onsubmit=async e=>{
-  e.preventDefault();
-  const name=$('username').value.trim(),pin=$('pin').value,key=name.toLowerCase(),all=accounts();
-  $('authError').textContent='';
-  if(!name||!/^[0-9]{4}$/.test(pin)){$('authError').textContent='Enter a username and exactly four digits.';return}
-  const pinHash=await hashPin(pin);
-  if(createAccount){
-    if(pin!==$('pinConfirm').value){$('authError').textContent='PIN entries do not match.';return}
-    if(all[key]){$('authError').textContent='That username is already used on this browser.';return}
-    me={username:name,pinHash,xp:0,rank:0,step:1,losses:0};
-    all[key]=me;saveAccounts(all);
-  }else{
-    if(!all[key]||all[key].pinHash!==pinHash){$('authError').textContent='Username or PIN is incorrect.';return}
-    me=all[key];
-  }
-  localStorage.setItem('grankRemember',JSON.stringify({name:key,hash:pinHash}));
-  $('auth').classList.add('hidden');
-  refresh();
-  syncProfile(me).then(renderBoard).catch(err=>{
-    console.error('Initial profile sync failed:',err);
-    $('leaderboard').textContent='Profile is saved locally, but could not be published online. Check Supabase setup.';
-  });
-};
-
-$('profileButton').onclick=()=>$('auth').classList.remove('hidden');
-$('howOpen').onclick=()=>$('how').classList.remove('hidden');
-$('howClose').onclick=()=>$('how').classList.add('hidden');
-
-$('lookupButton').onclick=async()=>{
-  const key=$('lookup').value.trim().toLowerCase(),out=$('lookupResult');
-  if(!key){out.innerHTML='<p class="muted">Enter a username to search.</p>';return}
-  out.innerHTML='<p class="muted">Searching online profiles…</p>';
-  try{
-    await ensureDb();
-    const{data,error}=await db.from('grank_profiles').select('username,xp,rank,step').eq('username_key',key).maybeSingle();
-    if(error)throw error;
-    out.innerHTML=data?`<div class="row"><b>${escapeHtml(data.username)}</b><span>Lv ${levelText(data)} · ${escapeHtml(rankText(data))}</span></div>`:'<p class="muted">No online player found.</p>';
-  }catch(e){
-    console.error('Player lookup failed:',e);
-    out.innerHTML='<p class="muted">Online search unavailable. Check the Supabase table and read policy.</p>';
-  }
-};
-$('lookup').onkeydown=e=>{if(e.key==='Enter')$('lookupButton').click()};
-
-async function camera(){
-  if(stream)return;
-  if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera needs HTTPS or localhost.');
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
-  const v=$('myVideo');v.srcObject=stream;await v.play();
-  if(!window.Hands)throw Error('Hand tracking library did not load.');
-  hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
-  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
-  hands.onResults(drawHand);
-  $('handStatus').textContent='Show your hand to the camera';
-  detect();
-}
-async function detect(){
-  if(!stream)return;
-  const v=$('myVideo');
-  if(v.readyState>=2&&hands&&!detecting){
-    detecting=true;
-    try{await hands.send({image:v})}catch(e){console.warn('Hand tracking frame skipped:',e)}
-    finally{detecting=false}
-  }
-  raf=requestAnimationFrame(detect);
-}
-function setHandStatus(text){$('handStatus').textContent=text}
-function drawHand(r){
-  const c=$('canvas'),x=c.getContext('2d');
-  const image=r.image;
-  const w=image?.videoWidth||image?.naturalWidth||640,h=image?.videoHeight||image?.naturalHeight||480;
-  if(c.width!==w)c.width=w;
-  if(c.height!==h)c.height=h;
-  x.clearRect(0,0,c.width,c.height);
-
-  const lm=r.multiHandLandmarks?.[0];
-  if(lm&&window.drawConnectors&&window.drawLandmarks&&window.HAND_CONNECTIONS){
-    drawConnectors(x,lm,window.HAND_CONNECTIONS,{color:'#9b83ff',lineWidth:3});
-    drawLandmarks(x,lm,{color:'#fff',lineWidth:1,radius:3});
-  }
-  if(!lm){
-    handCycleStartY=null;handPeakY=null;handPhase='down';
-    setHandStatus('Show your hand to the camera');
-    return;
-  }
-
-  // Average the wrist and four palm-base landmarks for a steadier hand-center point.
-  const palmIds=[0,5,9,13,17];
-  const centerX=palmIds.reduce((sum,id)=>sum+lm[id].x,0)/palmIds.length*c.width;
-  const centerY=palmIds.reduce((sum,id)=>sum+lm[id].y,0)/palmIds.length*c.height;
-
-  if(handCycleStartY===null)handCycleStartY=centerY;
-  const targetY=handPhase==='down'?handCycleStartY-HAND_MOVE_PIXELS:handPeakY+HAND_MOVE_PIXELS;
-
-  x.save();
-  x.setLineDash([7,7]);
-  x.lineWidth=2;
-  x.strokeStyle=handPhase==='down'?'#47d99a':'#ff6677';
-  x.beginPath();x.moveTo(0,targetY);x.lineTo(c.width,targetY);x.stroke();
-  x.setLineDash([]);
-  x.beginPath();x.arc(centerX,centerY,10,0,Math.PI*2);x.fillStyle='#47d99a';x.fill();
-  x.lineWidth=3;x.strokeStyle='#fff';x.stroke();
-  x.restore();
-
-  if(active){
-    if(handPhase==='down'){
-      // Slowly follow small natural drift while waiting for the upward movement.
-      if(handCycleStartY-centerY<HAND_MOVE_PIXELS)handCycleStartY+=(centerY-handCycleStartY)*.03;
-      if(handCycleStartY-centerY>=HAND_MOVE_PIXELS){handPhase='up';handPeakY=centerY;setHandStatus('Good — now move your hand down');}
-      else setHandStatus('Move your hand up');
-    }else{
-      handPeakY=Math.min(handPeakY,centerY);
-      if(centerY-handPeakY>=HAND_MOVE_PIXELS){
-        score++;
-        setScore();
-        handPhase='down';
-        handCycleStartY=centerY;
-        handPeakY=null;
-        setHandStatus('Rep scored! Move your hand up again');
-      }else setHandStatus('Good — now move your hand down');
-    }
-  }else setHandStatus('Hand tracked — start a match to score');
-}
-function setScore(){
-  $('rightScore').textContent=score;
-  $('myBadge').textContent=score;
-  if(lobby)lobby.send({type:'broadcast',event:'game',payload:{type:'score',from:uid,score}}).catch(()=>{});
-}
-function setOtherScore(n){otherScore=n;$('leftScore').textContent=n;$('opBadge').textContent=n}
-function displayArena(){
-  $('menu').classList.add('hidden');$('arena').classList.remove('hidden');
-  $('myTag').textContent=`${me.username} · Lv ${levelText(me)}`;
-  $('leftName').textContent=opponent?.username||'Opponent';$('opTag').textContent=opponent?.username||'Opponent';
-  $('idle').style.display='grid';
-}
-async function send(payload){if(lobby)await lobby.send({type:'broadcast',event:'game',payload:{...payload,from:uid}})}
-async function setupPeer(){
-  if(peer||mode==='private'&&format===4)return;
-  peer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
-  stream?.getTracks().forEach(t=>peer.addTrack(t,stream));
-  peer.ontrack=e=>{$('opVideo').srcObject=e.streams[0];$('idle').style.display='none';$('opVideo').play().catch(()=>{})};
-  peer.onicecandidate=e=>{if(e.candidate)send({type:'ice',candidate:e.candidate})};
-  peer.onnegotiationneeded=async()=>{try{await peer.setLocalDescription();send({type:'description',description:peer.localDescription})}catch(err){console.error(err)}};
-}
-async function signal(p){
-  if(!p||p.from===uid)return;
-  if(p.type==='score'){setOtherScore(Number(p.score)||0);return}
-  if(p.type==='start'){startRound(p.token,p.endAt);return}
-  if(p.type==='end'){if(p.token===roundId)finishRound(true);return}
-  await setupPeer();if(!peer)return;
-  if(p.type==='description'){
-    const collision=p.description.type==='offer'&&peer.signalingState!=='stable';
-    if(collision&&uid>p.from)return;
-    await peer.setRemoteDescription(p.description);
-    if(p.description.type==='offer'){await peer.setLocalDescription();send({type:'description',description:peer.localDescription})}
-  }else if(p.type==='ice'&&p.candidate){try{await peer.addIceCandidate(p.candidate)}catch(err){console.warn('ICE candidate ignored',err)}}
-}
-function startRound(token,endAt){
-  if(active||!Number.isFinite(endAt))return;
-  roundId=token;active=true;score=0;otherScore=0;handCycleStartY=null;handPeakY=null;handPhase='down';
-  setScore();setOtherScore(0);displayArena();clearInterval(clockTimer);
-  clockTimer=setInterval(()=>{
-    const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));
-    $('clock').textContent=`${n}s`;
-    if(Date.now()>=endAt)finishRound(false);
-  },100);
-}
-function finishRound(remote){
-  if(!active)return;
-  active=false;clearInterval(clockTimer);
-  if(!remote)send({type:'end',token:roundId});
-  if(mode==='private'){cleanupToMenu();return}
-  const won=score>otherScore,tie=score===otherScore;
-  let xp=mode==='casual'?100+(won?1000:0):100,note='';
-  if(mode==='ranked'){
-    if(won){
-      me.losses=0;
-      if(me.rank<6){if(me.step>=5){me.rank++;me.step=1;note=`Promoted to ${rankText(me)}`}else me.step++}
-    }else if(!tie&&me.rank<6){
-      me.losses=(me.losses||0)+1;
-      if(me.losses>=4){me.losses=0;if(me.rank>0){me.rank--;me.step=1;note=`Dropped to ${rankText(me)}`}else me.step=1}
-    }
-  }
-  me.xp+=xp;writeMe();
-  $('trophy').textContent=won?'🏆':tie?'🤝':'🥊';
-  $('resultTitle').textContent=won?'Victory':tie?'Draw':'Defeat';
-  $('resultScore').textContent=`${score} – ${otherScore}`;
-  $('earned').textContent=`+${xp.toLocaleString()} XP`;
-  $('rankEarned').textContent=note;
-  $('result').classList.remove('hidden');
-}
-function cleanupToMenu(){
-  active=false;clearInterval(clockTimer);cancelAnimationFrame(raf);
-  if(peer){peer.close();peer=null}
-  if(lobby&&db)db.removeChannel(lobby);
-  lobby=null;paired=false;opponent=null;
-  $('arena').classList.add('hidden');$('menu').classList.remove('hidden');
-  $('roomWaiting').classList.add('hidden');$('matching').classList.add('hidden');
-}
-$('returnMenu').onclick=()=>{$('result').classList.add('hidden');cleanupToMenu()};
-$('cancel').onclick=()=>cleanupToMenu();
-$('roomLeave').onclick=()=>cleanupToMenu();
-
-function setOnline(modeName,n){
-  const id=modeName==='casual'?'casualOnline':modeName==='ranked'?'rankedOnline':'privateOnline';
-  $(id).textContent=`${n} online`;
-}
-async function publicQueue(which){
-  if(!me){$('auth').classList.remove('hidden');return}
-  mode=which;duration=14500;
-  try{
-    $('matching').classList.remove('hidden');$('matchingTitle').textContent=`Finding ${which} match`;
-    await ensureDb();await camera();
-    const ch=db.channel(`grank-${which}-queue-v4`,{config:{broadcast:{self:false},presence:{key:uid}}});
-    lobby=ch;let claimed=false;
-    ch.on('presence',{event:'sync'},()=>{
-      const ps=ch.presenceState();
-      const people=Object.entries(ps).map(([id,vals])=>({id,...(vals[0]||{})})).filter(p=>p.id!==uid);
-      setOnline(which,Object.keys(ps).length);
-      if(!claimed&&people.length){
-        const candidate=people.sort((a,b)=>a.id.localeCompare(b.id))[0];
-        if(uid.localeCompare(candidate.id)<0){
-          claimed=true;opponent=candidate;opponent.id=candidate.id;
-          ch.send({type:'broadcast',event:'match',payload:{type:'invite',to:candidate.id,from:uid,username:me.username}});
-        }
-      }
-    });
-    ch.on('broadcast',{event:'match'},async({payload:p})=>{
-      if(!p)return;
-      if(p.type==='invite'&&p.to===uid&&!claimed){
-        claimed=true;opponent={id:p.from,username:p.username};
-        ch.send({type:'broadcast',event:'match',payload:{type:'accept',to:p.from,from:uid,username:me.username}});
-        await matched();
-      }else if(p.type==='accept'&&p.to===uid&&!paired){opponent={id:p.from,username:p.username};await matched()}
-    });
-    ch.on('broadcast',{event:'game'},({payload})=>{if(payload?.from===opponent?.id)signal(payload)});
-    const status=await ch.subscribe(async s=>{
-      if(s==='SUBSCRIBED'){await ch.track({username:me.username,mode:which,joined:Date.now()});$('matchingText').textContent='Searching for an opponent…'}
-    });
-    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')throw Error('Could not connect to online matchmaking.');
-    setTimeout(()=>{if(!paired&&lobby===ch)$('matchingText').textContent='Still searching — you can cancel or keep waiting.'},7000);
-  }catch(e){
-    $('matching').classList.add('hidden');alert(e.message||'Could not start matchmaking.');cleanupToMenu();
-  }
-}
-async function matched(){
-  if(paired)return;
-  paired=true;$('matching').classList.add('hidden');displayArena();await setupPeer();
-  if(uid.localeCompare(opponent.id)<0){const token=crypto.randomUUID(),endAt=Date.now()+duration;send({type:'start',token,endAt});startRound(token,endAt)}
-  else $('clock').textContent='Get ready…';
-}
-document.querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>publicQueue(b.dataset.queue));
-
-$('privateOpen').onclick=()=>{if(!me){$('auth').classList.remove('hidden');return}$('private').classList.remove('hidden')};
-$('privateClose').onclick=()=>$('private').classList.add('hidden');
-$('joinTab').onclick=()=>{$('joinTab').classList.add('selected');$('hostTab').classList.remove('selected');$('joinPane').classList.remove('hidden');$('hostPane').classList.add('hidden')};
-$('hostTab').onclick=()=>{$('hostTab').classList.add('selected');$('joinTab').classList.remove('selected');$('hostPane').classList.remove('hidden');$('joinPane').classList.add('hidden')};
-async function privateJoin(code,asHost,players,seconds){
-  if(!/^\d{3}$/.test(code)){$('privateError').textContent='Room code must have 3 digits.';return}
-  try{
-    mode='private';roomCode=code;isHost=asHost;format=Number(players);duration=Number(seconds)*1000;
-    $('private').classList.add('hidden');$('roomWaiting').classList.remove('hidden');$('codeDisplay').textContent=code;
-    await ensureDb();await camera();
-    lobby=db.channel(`grank-private-${code}`,{config:{broadcast:{self:false},presence:{key:uid}}});
-    lobby.on('presence',{event:'sync'},()=>{
-      const state=lobby.presenceState(),playersNow=Object.entries(state).map(([id,v])=>({id,...v[0]}));
-      $('roomState').textContent=`${playersNow.length} / ${format} players in room`;
-      setOnline('private',Object.keys(state).length);
-      if(isHost&&playersNow.length===format&&!active){
-        const token=crypto.randomUUID(),endAt=Date.now()+duration;
-        lobby.send({type:'broadcast',event:'room',payload:{type:'start',token,endAt,players:format}});
-        setTimeout(()=>startRound(token,endAt),150);
-      }
-    });
-    lobby.on('broadcast',{event:'room'},({payload:p})=>{
-      if(p?.type==='start'&&p.players===format)startRound(p.token,p.endAt);
-      if(p?.type==='end')cleanupToMenu();
-    });
-    lobby.on('broadcast',{event:'game'},({payload:p})=>signal(p));
-    await lobby.subscribe(async state=>{if(state==='SUBSCRIBED')await lobby.track({username:me.username,host:isHost,format,joined:Date.now()})});
-  }catch(e){
-    $('privateError').textContent=e.message||'Could not join private room.';
-    $('roomWaiting').classList.add('hidden');cleanupToMenu();
-  }
-}
-$('createRoom').onclick=()=>privateJoin(String(Math.floor(100+Math.random()*900)),true,$('format').value,$('duration').value);
-$('joinRoom').onclick=()=>privateJoin($('joinCode').value.trim(),false,2,14.5);
-
-window.addEventListener('beforeunload',()=>{
-  clearInterval(clockTimer);cancelAnimationFrame(raf);
-  if(lobby&&db)db.removeChannel(lobby);
-  if(peer)peer.close();
-  stream?.getTracks().forEach(t=>t.stop());
-});
-login();
-renderBoard();
-})();
-</script>
-</body>
-</html>
+    <form id="authForm">
+      <div class="field">
+        <label>Username</label>
+        <input id="*
