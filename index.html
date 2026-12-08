@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0911">
-<title>gRank v0.9.1</title>
+<title>gRank v1.0</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b0911;--panel:#15121e;--panel2:#1d1929;--line:#302a3d;--purple:#9b83ff;--purple2:#7554ed;--muted:#aaa3b8;--green:#47d99a;--orange:#FF2B00;--red:#ff6677;--white:#f6f3ff}
@@ -83,7 +83,7 @@ input:focus,select:focus{border-color:var(--purple)}
 </head>
 <body>
 <div class="shell" id="menu">
-<header class="top"><div class="logo">G <b>RANK</b></div><button class="profile" id="profileButton">Log in</button></header>
+<header class="top"><div class="logo">g<b>Rank</b></div><button class="profile" id="profileButton">Log in</button></header>
 <section class="overview">
 <div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress"><i id="xpbar"></i></div><div class="summary" style="margin-top:7px"><small id="xptext">Log in to play</small><small id="rankprogress"></small></div></div>
 <div class="card"><h2 style="margin:0 0 5px">Ready to compete?</h2><span class="muted">Keep your hand visible and move it up and down to score reps.</span><p style="margin:12px 0 0"><button class="secondary" id="howOpen">How to play <span class="help">?</span></button></p></div>
