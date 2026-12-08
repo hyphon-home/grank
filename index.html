@@ -779,8 +779,15 @@ function finishRound(remote){
 
   const won=score>otherScore;
   const tie=score===otherScore;
-  let xp=mode==='casual'?100+(won?1000:0):100;
-  let note='';
+let xp=100,note='';
+
+if(mode==='casual'){
+  xp=100+(won?1000:0);
+}else if(mode==='ranked'){
+  xp=500+(won?2500:0);
+}else if(mode==='solo'){
+  xp=0;
+}  let note='';
 
   if(mode==='ranked'){
     if(won){
@@ -866,7 +873,7 @@ function setOnline(modeName,n){
 async function publicQueue(which){
   if(!me){$('auth').classList.remove('hidden');return}
   mode=which;
-  duration=14500;
+  duration=18500;
 
   try{
     $('matching').classList.remove('hidden');
