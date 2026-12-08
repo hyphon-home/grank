@@ -777,10 +777,16 @@ function finishRound(remote){
     return;
   }
 
+  
   const won=score>otherScore;
   const tie=score===otherScore;
-  let xp=mode==='casual'?300+(won?1500:0):100;
+  const xp=mode==='casual'
+    ?300+(won?1500:0)
+    :mode==='ranked'
+      ?(won?2500:tie?100:-200)
+      :100;
   let note='';
+  
 
   if(mode==='ranked'){
     if(won){
@@ -809,7 +815,8 @@ function finishRound(remote){
     }
   }
 
-  me.xp+=xp;
+  me.xp=Math.max(0,(Number(me.xp)||0)+xp);
+  
   writeMe();
   $('trophy').textContent=won?'🏆':tie?'🤝':'🥊';
   $('resultTitle').textContent=won?'Victory':tie?'Draw':'Defeat';
