@@ -74,7 +74,11 @@ input:focus,select:focus{border-color:var(--purple)}
 .rank-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#30274a;color:var(--purple);font-weight:900}
 .rank-card:last-child{border-color:#765b22;background:#211b10}.rank-card:last-child .rank-number{background:#594319;color:#ffd56a}
 .hand-status{position:absolute;z-index:4;top:11px;left:50%;transform:translateX(-50%);background:#09080ddd;border:1px solid #ffffff22;border-radius:999px;padding:5px 10px;color:#fff;font-size:12px;white-space:nowrap}
-@media(max-width:720px){.shell{padding:14px}.modes{grid-template-columns:1fr}.mode{min-height:180px}.overview{grid-template-columns:1fr}.players{grid-template-columns:1fr}.arena{padding:6px 14px 24px}.top{margin-bottom:14px}.guide-grid,.rank-grid{grid-template-columns:1fr}}
+.voice-controls{position:absolute;z-index:5;top:11px;left:11px;display:grid;gap:7px;max-width:190px}
+.voice-controls button{padding:7px 10px;font-size:12px}
+.voice-meter{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #ffffff22;border-radius:9px;background:#09080ddd;font-size:11px}
+.voice-meter-track{width:90px;height:7px;overflow:hidden;border-radius:9px;background:#342e46}
+.voice-meter-track i{display:block;width:0;height:100%;border-radius:9px;background:var(--green);transition:width .08s}@media(max-width:720px){.shell{padding:14px}.modes{grid-template-columns:1fr}.mode{min-height:180px}.overview{grid-template-columns:1fr}.players{grid-template-columns:1fr}.arena{padding:6px 14px 24px}.top{margin-bottom:14px}.guide-grid,.rank-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -96,7 +100,7 @@ input:focus,select:focus{border-color:var(--purple)}
 <main class="arena hidden" id="arena">
 <div class="hud"><div><span id="leftName">Opponent</span><br><span class="score" id="leftScore">0</span></div><div class="clock" id="clock">Connecting…</div><div><span id="rightName">You</span><br><span class="score" id="rightScore">0</span></div></div>
 <div class="players">
-<section class="player"><div class="idle" id="idle">Connecting to opponent…</div><video id="opVideo" autoplay playsinline muted></video><span class="tag" id="opTag">Opponent</span><span class="badge" id="opBadge">0</span></section>
+<section class="player"><div class="idle" id="idle">Connecting to opponent…</div><video id="opVideo" autoplay playsinline muted></video><span class="tag" id="opTag">Opponent</span><span class="badge" id="opBadge">0</span><div class="voice-controls"><button class="secondary" id="remoteMute" type="button">Unmute opponent</button><div class="voice-meter"><span>Mic</span><div class="voice-meter-track"><i id="remoteLevel"></i></div></div></div></section>
 <section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><canvas id="canvas" class="mirror" width="640" height="480"></canvas><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
 </div>
 </main>
@@ -155,6 +159,8 @@ let roundId=null,score=0,otherScore=0,clockTimer=null,raf=0,createAccount=false;
 let handCycleStartY=null,handPeakY=null,handPhase='down';
 let motionCanvas=null,motionContext=null,previousGray=null,latestGray=null;
 let trackX=null,trackY=null,trackConfidence=0,soloEndAt=0;
+let remoteAudioContext=null,remoteAnalyser=null,remoteMeterFrame=0;
+let remoteMeterData=null,remoteAudioStream=null,remoteAudioMuted=true;
 
 const accounts=()=>{
   try{return JSON.parse(localStorage.getItem('grankProfiles')||'{}')}
@@ -387,10 +393,14 @@ async function camera(){
   }
 
   try{
-    stream=await navigator.mediaDevices.getUserMedia({
-      video:{width:640,height:480,facingMode:'user'},
-      audio:false
-    });
+stream=await navigator.mediaDevices.getUserMedia({
+  video:{width:640,height:480,facingMode:'user'},
+  audio:{
+    echoCancellation:true,
+    noiseSuppression:true,
+    autoGainControl:true
+  }
+});
 
     const video=$('myVideo');
     video.srcObject=stream;
@@ -681,6 +691,94 @@ async function send(payload){
     });
   }
 }
+
+
+
+function stopRemoteAudioMeter(){
+  if(remoteMeterFrame)cancelAnimationFrame(remoteMeterFrame);
+  remoteMeterFrame=0;
+
+  if(remoteAudioContext){
+    remoteAudioContext.close().catch(()=>{});
+  }
+
+  remoteAudioContext=null;
+  remoteAnalyser=null;
+  remoteMeterData=null;
+  remoteAudioStream=null;
+
+  const level=$('remoteLevel');
+  if(level)level.style.width='0%';
+}
+
+function startRemoteAudioMeter(mediaStream){
+  if(remoteAudioStream===mediaStream)return;
+
+  stopRemoteAudioMeter();
+  remoteAudioStream=mediaStream;
+
+  const hasMic=mediaStream.getAudioTracks().some(track=>track.enabled);
+  if(!hasMic)return;
+
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+
+  try{
+    remoteAudioContext=new AudioContextClass();
+    remoteAnalyser=remoteAudioContext.createAnalyser();
+    remoteAnalyser.fftSize=512;
+    remoteMeterData=new Uint8Array(remoteAnalyser.fftSize);
+
+    const source=remoteAudioContext.createMediaStreamSource(mediaStream);
+    const silentGain=remoteAudioContext.createGain();
+    silentGain.gain.value=0;
+
+    source.connect(remoteAnalyser);
+    remoteAnalyser.connect(silentGain);
+    silentGain.connect(remoteAudioContext.destination);
+
+    const updateMeter=()=>{
+      if(!remoteAnalyser||!remoteMeterData)return;
+
+      remoteAnalyser.getByteTimeDomainData(remoteMeterData);
+      let sum=0;
+      for(const sample of remoteMeterData){
+        const value=(sample-128)/128;
+        sum+=value*value;
+      }
+
+      const rms=Math.sqrt(sum/remoteMeterData.length);
+      const percent=Math.min(100,Math.max(0,Math.round(rms*350)));
+      $('remoteLevel').style.width=`${percent}%`;
+      remoteMeterFrame=requestAnimationFrame(updateMeter);
+    };
+
+    updateMeter();
+  }catch(err){
+    console.warn('Could not start opponent microphone meter:',err);
+  }
+}
+
+$('remoteMute').onclick=async()=>{
+  remoteAudioMuted=!remoteAudioMuted;
+  $('opVideo').muted=remoteAudioMuted;
+  $('remoteMute').textContent=remoteAudioMuted
+    ?'Unmute opponent'
+    :'Mute opponent';
+
+  if(!remoteAudioMuted&&remoteAudioContext?.state==='suspended'){
+    try{
+      await remoteAudioContext.resume();
+    }catch(err){
+      console.warn('Could not enable opponent audio:',err);
+    }
+  }
+
+  if(!remoteAudioMuted){
+    $('opVideo').play().catch(()=>{});
+  }
+};
+      
 async function setupPeer(){
   if(peer||(mode==='private'&&format===4))return;
   peer=new RTCPeerConnection({
@@ -691,7 +789,10 @@ async function setupPeer(){
   });
   stream?.getTracks().forEach(t=>peer.addTrack(t,stream));
   peer.ontrack=e=>{
-    $('opVideo').srcObject=e.streams[0];
+    const remoteStream=e.streams[0];
+    $('opVideo').srcObject=remoteStream;
+    $('opVideo').muted=remoteAudioMuted;
+    startRemoteAudioMeter(remoteStream);
     $('idle').style.display='none';
     $('opVideo').play().catch(()=>{});
   };
@@ -833,6 +934,7 @@ function cleanupToMenu(){
   raf=0;
 
   if(peer){peer.close();peer=null}
+  stopRemoteAudioMeter();
   if(lobby&&db)db.removeChannel(lobby);
   lobby=null;
   paired=false;
@@ -849,7 +951,12 @@ function cleanupToMenu(){
   motionContext=null;
   trackX=null;
   trackY=null;
+  remoteAudioMuted=true;
+  $('opVideo').muted=true;
+  $('remoteMute').textContent='Unmute opponent';
 
+
+  
   $('arena').classList.add('hidden');
   $('menu').classList.remove('hidden');
   $('roomWaiting').classList.add('hidden');
