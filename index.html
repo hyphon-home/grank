@@ -62,7 +62,7 @@ input:focus,select:focus{border-color:var(--purple)}
 .tag{position:absolute;z-index:3;left:11px;bottom:11px;background:#09080ddd;padding:7px 10px;border-radius:9px;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{position:absolute;z-index:3;right:11px;top:11px;background:#09080ddd;padding:6px 10px;border-radius:9px}
 .idle{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
-.result{text-align:center}.trophy{font-size:44px}.xp{color:var(--green);font-weight:800}.rankup{color:var(--orange);font-weight:800}
+.result{text-align:center}.trophy{font-size:44px}.{color:var(--green);font-weight:800}.rankup{color:var(--orange);font-weight:800}
 .room-code{font-size:34px;letter-spacing:7px;color:var(--purple);font-weight:900}
 .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .guide-box{border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:12px;background:#100e16;padding:13px}
@@ -81,11 +81,11 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="shell" id="menu">
 <header class="top"><div class="logo">G <b>RANK</b></div><button class="profile" id="profileButton">Log in</button></header>
 <section class="overview">
-<div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress"><i id="xpbar"></i></div><div class="summary" style="margin-top:7px"><small id="xptext">Log in to play</small><small id="rankprogress"></small></div></div>
+<div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000  each; later levels require 8,500 .">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress"><i id="bar"></i></div><div class="summary" style="margin-top:7px"><small id="text">Log in to play</small><small id="rankprogress"></small></div></div>
 <div class="card"><h2 style="margin:0 0 5px">Ready to compete?</h2><span class="muted">Keep your hand visible and move it up and down to score reps.</span><p style="margin:12px 0 0"><button class="secondary" id="howOpen">How to play <span class="help">?</span></button></p></div>
 </section>
 <section class="modes">
-<article class="card mode"><span class="online" id="casualOnline">— online</span><h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +100 XP per game and +1,000 XP for a win.">?</span></h2><p>Quick matches without affecting your rank.</p><button class="action casual" data-queue="casual">Find Casual Match</button></article>
+<article class="card mode"><span class="online" id="casualOnline">— online</span><h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +100  per game and +1,000  for a win.">?</span></h2><p>Quick matches without affecting your rank.</p><button class="action casual" data-queue="casual">Find Casual Match</button></article>
 <article class="card mode"><span class="online" id="rankedOnline">— online</span><h2>Ranked Battle <span class="help" title="1v1 · A win advances one of five steps. Lose four times before step 5 to drop one rank. Grandmaster is protected.">?</span></h2><p>Climb seven ranks, from Bronze Beater to Grandmaster.</p><button class="action ranked" data-queue="ranked">Find Ranked Match</button></article>
 <article class="card mode"><span class="online" id="privateOnline">— online</span><h2>Private Battle <span class="help" title="Use a 3-digit room code; choose 1v1 or 2v2 and round length.">?</span></h2><p>Set up a private room and invite friends.</p><button class="action private" id="privateOpen">Private Lobby</button></article>
 </section>
@@ -124,10 +124,10 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="rank-card"><span class="rank-number">7</span><b>Grandmaster · protected</b></div>
 </div>
 <div class="guide-grid">
-<div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 100 XP for a completed game and a 1,000 XP win bonus.</p></div>
+<div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 100  for a completed game and a 1,000  win bonus.</p></div>
 <div class="guide-box guide-orange"><h3>Ranked</h3><p>1v1 for 14.5 seconds. Compare reps to win and progress through the ranks and their five steps.</p></div>
 <div class="guide-box guide-blue"><h3>Private</h3><p>Create a 3-digit room code and select a 1v1 or 2v2 format and round length. Share the code with friends. The room starts when it has the selected player count.</p></div>
-<div class="guide-box"><h3>XP and levels</h3><p>Levels 1–3 require 4,000 XP each; later levels require 8,500 XP each. At level 99 your name shows “99 [MAX]”.</p></div>
+<div class="guide-box"><h3> and levels</h3><p>Levels 1–3 require 4,000  each; later levels require 8,500  each. At level 99 your name shows “99 [MAX]”.</p></div>
 </div>
 <p class="muted">Profiles used to log in are still stored in this browser. The global leaderboard stores public usernames and scores in Supabase; with public database write access, users can alter leaderboard records. Do not use this setup as secure authentication or trusted competitive scoring.</p>
 <button class="primary full" id="howClose">Close</button>
@@ -136,7 +136,7 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="overlay hidden" id="private"><div class="modal"><h2>Private Battle</h2><div class="tabs"><button class="selected" id="joinTab">Join room</button><button id="hostTab">Create room</button></div><div id="joinPane"><div class="field"><label>3-digit room code</label><input id="joinCode" maxlength="3" inputmode="numeric" placeholder="123"></div><button class="primary full" id="joinRoom">Join room</button></div><div id="hostPane" class="hidden"><div class="field"><label>Team format</label><select id="format"><option value="2">1v1 (2 players)</option><option value="4">2v2 (4 players)</option></select></div><div class="field"><label>Round duration</label><select id="duration"><option value="10">10 seconds</option><option value="14.5" selected>14.5 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></div><button class="primary full" id="createRoom">Create room</button></div><button class="secondary full" style="margin-top:9px" id="privateClose">Cancel</button><p class="error" id="privateError"></p></div></div>
 <div class="overlay hidden" id="matching"><div class="modal" style="text-align:center"><div class="spinner"></div><h2 id="matchingTitle">Finding a match</h2><p class="muted" id="matchingText">Searching for an opponent…</p><button class="secondary" id="cancel">Cancel</button></div></div>
 <div class="overlay hidden" id="roomWaiting"><div class="modal" style="text-align:center"><h2>Private room</h2><div class="room-code" id="codeDisplay"></div><p class="muted" id="roomState">Waiting for players…</p><div class="spinner"></div><button class="secondary" id="roomLeave">Leave room</button></div></div>
-<div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🏆</div><h1 id="resultTitle">Victory</h1><p id="resultScore"></p><p class="xp" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
+<div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🏆</div><h1 id="resultTitle">Victory</h1><p id="resultScore"></p><p class="" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
 
 <script>
 (()=>{'use strict';
@@ -162,13 +162,13 @@ const accounts=()=>{
 };
 const saveAccounts=x=>localStorage.setItem('grankProfiles',JSON.stringify(x));
 
-function xpNeed(l){return l<=3?4000:8500}
-function progress(xp){
-  let lv=1,rest=Math.max(0,xp||0);
-  while(lv<99&&rest>=xpNeed(lv)){rest-=xpNeed(lv);lv++}
-  return{lv,rest,need:lv<99?xpNeed(lv):0};
+function Need(l){return l<=3?4000:8500}
+function progress(){
+  let lv=1,rest=Math.max(0,||0);
+  while(lv<99&&rest>=Need(lv)){rest-=Need(lv);lv++}
+  return{lv,rest,need:lv<99?Need(lv):0};
 }
-function lvl(a){return progress(a.xp).lv}
+function lvl(a){return progress(a.).lv}
 function levelText(a){return lvl(a)>=99?'99 [MAX]':String(lvl(a))}
 function rankText(a){
   return a.rank>=6?'Grandmaster':`${RANKS[a.rank||0]} ${a.step||1}`;
@@ -181,14 +181,14 @@ function escapeHtml(s){
 
 function refresh(){
   if(!me)return;
-  const p=progress(me.xp);
+  const p=progress(me.);
   $('profileButton').textContent=`${me.username} · Lv ${levelText(me)}`;
   $('level').textContent=levelText(me);
   $('rank').textContent=rankText(me);
-  $('xptext').textContent=p.lv===99
+  $('text').textContent=p.lv===99
     ?'Maximum level reached'
-    :`${p.rest.toLocaleString()} / ${p.need.toLocaleString()} XP`;
-  $('xpbar').style.width=`${p.lv===99?100:p.rest/p.need*100}%`;
+    :`${p.rest.toLocaleString()} / ${p.need.toLocaleString()} `;
+  $('bar').style.width=`${p.lv===99?100:p.rest/p.need*100}%`;
   $('rankprogress').textContent=me.rank>=6
     ?'MAX RANK'
     :`Step ${me.step||1} / 5`;
@@ -203,7 +203,7 @@ function profileRow(a){
   return{
     username_key:a.username.toLowerCase(),
     username:a.username,
-    xp:Number(a.xp)||0,
+    :Number(a.)||0,
     rank:Number(a.rank)||0,
     step:Number(a.step)||1,
     losses:Number(a.losses)||0,
@@ -223,8 +223,8 @@ async function renderBoard(){
   try{
     await ensureDb();
     const{data,error}=await db.from('grank_profiles')
-      .select('username,xp,rank,step,losses')
-      .order('xp',{ascending:false})
+      .select('username,,rank,step,losses')
+      .order('',{ascending:false})
       .limit(10);
     if(error)throw error;
     target.innerHTML=(data||[]).map((a,i)=>
@@ -301,7 +301,7 @@ $('authForm').onsubmit=async e=>{
       $('authError').textContent='That username is already used on this browser.';
       return;
     }
-    me={username:name,pinHash,xp:0,rank:0,step:1,losses:0};
+    me={username:name,pinHash,:0,rank:0,step:1,losses:0};
     all[key]=me;
     saveAccounts(all);
   }else{
@@ -336,7 +336,7 @@ $('lookupButton').onclick=async()=>{
   try{
     await ensureDb();
     const{data,error}=await db.from('grank_profiles')
-      .select('username,xp,rank,step')
+      .select('username,,rank,step')
       .eq('username_key',key)
       .maybeSingle();
     if(error)throw error;
@@ -779,8 +779,13 @@ function finishRound(remote){
 
   const won=score>otherScore;
   const tie=score===otherScore;
-  let xp=mode==='casual'?100+(won?1000:0):100;
-  let note='';
+let xp = mode === 'casual'
+  ? 300 + (won ? 2300 : 0)
+  : won
+    ? 2500
+    : tie
+      ? 100
+      : -200;  let note='';
 
   if(mode==='ranked'){
     if(won){
