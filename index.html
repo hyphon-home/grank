@@ -254,18 +254,185 @@ $('lookupButton').onclick=async()=>{
   }
 };
 $('lookup').onkeydown=e=>{if(e.key==='Enter')$('lookupButton').click()};
-
+// QWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 async function camera(){
   if(stream)return;
   if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera needs HTTPS or localhost.');
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false});
-  const v=$('myVideo');v.srcObject=stream;await v.play();
-  if(!window.Hands)throw Error('Hand tracking library did not load.');
-  hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
-  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.6});
-  hands.onResults(drawHand);
-  $('handStatus').textContent='Show your hand to the camera';
+
+  stream=await navigator.mediaDevices.getUserMedia({
+    video:{width:640,height:480,facingMode:'user'},
+    audio:false
+  });
+
+  const v=$('myVideo');
+  v.srcObject=stream;
+  await v.play();
+
+  setHandStatus('Loading hand tracker…');
+
+  try{
+    const{FilesetResolver,HandLandmarker}=await import(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm'
+    );
+    const vision=await FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm'
+    );
+    const options={
+      baseOptions:{
+        modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+        delegate:'GPU'
+      },
+      runningMode:'VIDEO',
+      numHands:1,
+      minHandDetectionConfidence:.35,
+      minHandPresenceConfidence:.35,
+      minTrackingConfidence:.35
+    };
+
+    try{
+      hands=await HandLandmarker.createFromOptions(vision,options);
+    }catch(gpuError){
+      console.warn('GPU hand tracking unavailable; falling back to CPU:',gpuError);
+      options.baseOptions.delegate='CPU';
+      hands=await HandLandmarker.createFromOptions(vision,options);
+    }
+  }catch(error){
+    hands=null;
+    throw Error(`Could not load hand tracking: ${error.message||error}`);
+  }
+
+  detect.lastVideoTime=-1;
+  detect.lastTimestamp=0;
+  setHandStatus('Show your hand to the camera');
   detect();
+}
+
+function detect(){
+  if(!stream)return;
+
+  const v=$('myVideo');
+  if(v.readyState>=2&&hands&&!detecting&&v.currentTime!==detect.lastVideoTime){
+    detecting=true;
+    detect.lastVideoTime=v.currentTime;
+
+    try{
+      const timestamp=Math.max(performance.now(),detect.lastTimestamp+.001);
+      detect.lastTimestamp=timestamp;
+      const result=hands.detectForVideo(v,timestamp);
+      drawHand({image:v,multiHandLandmarks:result.landmarks});
+    }catch(e){
+      console.warn('Hand tracking frame skipped:',e);
+    }finally{
+      detecting=false;
+    }
+  }
+
+  raf=requestAnimationFrame(detect);
+}
+
+function setHandStatus(text){$('handStatus').textContent=text}
+
+function drawHand(r){
+  const c=$('canvas'),x=c.getContext('2d');
+  const image=r.image;
+  const w=image?.videoWidth||image?.naturalWidth||640;
+  const h=image?.videoHeight||image?.naturalHeight||480;
+
+  if(c.width!==w)c.width=w;
+  if(c.height!==h)c.height=h;
+  x.clearRect(0,0,c.width,c.height);
+
+  const lm=r.multiHandLandmarks?.[0];
+  const now=performance.now();
+
+  if(!lm){
+    // Keep the current rep phase through brief missed detections so a fast
+    // movement or one poor frame does not reset progress immediately.
+    if(drawHand.lastSeenAt&&now-drawHand.lastSeenAt<600){
+      setHandStatus('Hand briefly lost — keep moving');
+      return;
+    }
+
+    handCycleStartY=null;
+    handPeakY=null;
+    handPhase='down';
+    drawHand.lastSeenAt=0;
+    drawHand.filteredY=null;
+    setHandStatus('Show your hand to the camera');
+    return;
+  }
+
+  drawHand.lastSeenAt=now;
+
+  if(window.drawConnectors&&window.drawLandmarks&&window.HAND_CONNECTIONS){
+    drawConnectors(x,lm,window.HAND_CONNECTIONS,{color:'#9b83ff',lineWidth:3});
+    drawLandmarks(x,lm,{color:'#fff',lineWidth:1,radius:3});
+  }
+
+  // Average the wrist and palm-base landmarks for a stable center, then
+  // smooth only a little so quick movements remain responsive.
+  const palmIds=[0,5,9,13,17];
+  const centerX=palmIds.reduce((sum,id)=>sum+lm[id].x,0)/palmIds.length*c.width;
+  const rawY=palmIds.reduce((sum,id)=>sum+lm[id].y,0)/palmIds.length*c.height;
+  const centerY=drawHand.filteredY===null
+    ?rawY
+    :drawHand.filteredY+(rawY-drawHand.filteredY)*.75;
+  drawHand.filteredY=centerY;
+
+  if(handCycleStartY===null)handCycleStartY=centerY;
+  const targetY=handPhase==='down'
+    ?handCycleStartY-HAND_MOVE_PIXELS
+    :(handPeakY??centerY)+HAND_MOVE_PIXELS;
+
+  x.save();
+  x.setLineDash([7,7]);
+  x.lineWidth=2;
+  x.strokeStyle=handPhase==='down'?'#47d99a':'#ff6677';
+  x.beginPath();
+  x.moveTo(0,targetY);
+  x.lineTo(c.width,targetY);
+  x.stroke();
+  x.setLineDash([]);
+  x.beginPath();
+  x.arc(centerX,centerY,10,0,Math.PI*2);
+  x.fillStyle='#47d99a';
+  x.fill();
+  x.lineWidth=3;
+  x.strokeStyle='#fff';
+  x.stroke();
+  x.restore();
+
+  if(active){
+    if(handPhase==='down'){
+      // Follow slow drift before the upward motion begins.
+      if(handCycleStartY-centerY<HAND_MOVE_PIXELS){
+        handCycleStartY+=(centerY-handCycleStartY)*.03;
+      }
+
+      if(handCycleStartY-centerY>=HAND_MOVE_PIXELS){
+        handPhase='up';
+        handPeakY=centerY;
+        setHandStatus('Good — now move your hand down');
+      }else{
+        setHandStatus('Move your hand up');
+      }
+    }else{
+      handPeakY=Math.min(handPeakY??centerY,centerY);
+
+      if(centerY-handPeakY>=HAND_MOVE_PIXELS){
+        score++;
+        setScore();
+        handPhase='down';
+        handCycleStartY=centerY;
+        handPeakY=null;
+        setHandStatus('Rep scored! Move your hand up again');
+      }else{
+        setHandStatus('Good — now move your hand down');
+      }
+    }
+  }else{
+    setHandStatus('Hand tracked — start a match to score');
+  }
 }
 async function detect(){
   if(!stream)return;
