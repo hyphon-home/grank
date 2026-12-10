@@ -1678,8 +1678,8 @@ $('returnMenu').onclick=()=>{
   cleanupToMenu();
 };
 $('cancel').onclick=cleanupToMenu;
-$('roomLeave').onclick=cleanupToMenu;
-
+<button class="secondary full" id="roomLeave" type="button">Leave room</button>
+  
 function setOnline(modeName,n){
   const id=modeName==='casual'
     ?'casualOnline'
