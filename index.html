@@ -31,6 +31,26 @@ button,input,select{font:inherit}button{cursor:pointer}
 .action,.primary,.secondary{padding:11px 14px;border:0;border-radius:10px;font-weight:800}
 .action{width:100%;margin-top:auto}
 .casual{background:var(--green);color:#082218}.ranked{background:var(--orange);color:#2c1904}.private{background:var(--purple2);color:white}
+.action {
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.action:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 8px 20px #0006;
+  filter: brightness(1.12);
+}
+
+.action:active {
+  transform: translateY(-1px) scale(.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+}
+  
 .primary{background:var(--purple2);color:white}
 .secondary{background:var(--panel2);border:1px solid var(--line);color:var(--white)}
 .full{width:100%}.lookup{margin-top:14px}
