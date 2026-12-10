@@ -154,10 +154,6 @@ const SUPABASE_KEY='sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi';
 const TRACK_W=96,TRACK_H=72,TRACK_RADIUS=4,SEARCH_RADIUS=14;
 const HAND_MOVE_PIXELS=9; // about 60 pixels in the 640-pixel camera image
 
-
-const CHRISTMAS_START = Date.parse('2026-12-04T00:00:00Z');
-const CHRISTMAS_END = Date.parse('2027-01-02T00:00:00Z');
-
 let me=null,db=null,lobby=null,room=null,roomCode=null,isHost=false;
 let stream=null,peer=null,uid=crypto.randomUUID(),opponent=null;
 let mode='casual',duration=14500,format=2,paired=false,active=false;
@@ -887,18 +883,11 @@ function finishRound(remote){
   
   const won=score>otherScore;
   const tie=score===otherScore;
-
-const baseXp=mode==='casual'
-  ?300+(won?1500:0)
+const xp=mode==='casual'
+  ?600+(won?3000:0)
   :mode==='ranked'
-    ?(won?2500:tie?100:-200)
-    :100;
-const christmasActive=Date.now()>=CHRISTMAS_START
-  &&Date.now()<CHRISTMAS_END;
-const xp=christmasActive&&baseXp>0
-  ?Math.round(baseXp*2.5)
-  :baseXp;
-
+    ?(won?5000:tie?200:-200)
+    :200;
   
   let note='';
   
@@ -1213,49 +1202,6 @@ addSoloMode();
 login();
 renderBoard();
 })();
-<script>
-(() => {
-  const CHRISTMAS_START = new Date('2026-12-04T00:00:00Z').getTime();
-  const CHRISTMAS_END = new Date('2027-01-02T00:00:00Z').getTime();
-
-  window.addEventListener('load', () => {
-    const originalFinishRound = window.finishRound;
-
-    if (typeof originalFinishRound === 'function') {
-      window.finishRound = function (...args) {
-        const now = Date.now();
-        const active = now >= CHRISTMAS_START && now < CHRISTMAS_END;
-
-        if (active) {
-          // This override increases positive XP once finishRound calculates its XP.
-          const earned = document.querySelector('#earned');
-          if (earned) {
-            const observer = new MutationObserver(() => {
-              const match = earned.textContent.match(/([+-]?[\d,]+)/);
-              if (!match) return;
-
-              const currentXp = Number(match[1].replace(/,/g, ''));
-              if (currentXp > 0) {
-                const boosted = Math.round(currentXp * 2.5);
-                earned.textContent = `🎄 Christmas 2.5× XP: +${boosted.toLocaleString()} XP`;
-              }
-              observer.disconnect();
-            });
-
-            observer.observe(earned, {
-              childList: true,
-              characterData: true,
-              subtree: true
-            });
-          }
-        }
-
-        return originalFinishRound.apply(this, args);
-      };
-    }
-  });
-})();
-</script>
 </script>
 </body>
 </html>
