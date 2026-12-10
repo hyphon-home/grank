@@ -154,6 +154,10 @@ const SUPABASE_KEY='sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi';
 const TRACK_W=96,TRACK_H=72,TRACK_RADIUS=4,SEARCH_RADIUS=14;
 const HAND_MOVE_PIXELS=9; // about 60 pixels in the 640-pixel camera image
 
+
+const CHRISTMAS_START = Date.parse('2026-12-04T00:00:00Z');
+const CHRISTMAS_END = Date.parse('2027-01-02T00:00:00Z');
+
 let me=null,db=null,lobby=null,room=null,roomCode=null,isHost=false;
 let stream=null,peer=null,uid=crypto.randomUUID(),opponent=null;
 let mode='casual',duration=14500,format=2,paired=false,active=false;
@@ -883,11 +887,19 @@ function finishRound(remote){
   
   const won=score>otherScore;
   const tie=score===otherScore;
-  const xp=mode==='casual'
-    ?300+(won?1500:0)
-    :mode==='ranked'
-      ?(won?2500:tie?100:-200)
-      :100;
+
+const baseXp=mode==='casual'
+  ?300+(won?1500:0)
+  :mode==='ranked'
+    ?(won?2500:tie?100:-200)
+    :100;
+const christmasActive=Date.now()>=CHRISTMAS_START
+  &&Date.now()<CHRISTMAS_END;
+const xp=christmasActive&&baseXp>0
+  ?Math.round(baseXp*2.5)
+  :baseXp;
+
+  
   let note='';
   
 
