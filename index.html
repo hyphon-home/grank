@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0911">
-<title>gRank v1.0</title>
+<title>[XP] gRank v1.0</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍥</text></svg>">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script>
@@ -1202,6 +1202,33 @@ addSoloMode();
 login();
 renderBoard();
 })();
+(function() {
+  const banner = document.createElement('div');
+  banner.textContent = '⚠️ Sitewide Warning: This is a temporary notice.';
+  
+  Object.assign(banner.style, {
+    backgroundColor: '#ffeb3b',
+    color: '#000000',
+    textAlign: 'center',
+    padding: '4px 10px',
+    fontSize: '12px',
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    fontWeight: '600',
+    borderBottom: '1px solid #e0c800',
+    position: 'relative',
+    zIndex: '999999',
+    width: '100%',
+    boxSizing: 'border-box'
+  });
+
+  const inject = () => document.body.prepend(banner);
+  if (document.body) {
+    inject();
+  } else {
+    window.addEventListener('DOMContentLoaded', inject);
+  }
+})();
+
 </script>
 </body>
 </html>
