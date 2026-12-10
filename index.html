@@ -1201,6 +1201,49 @@ addSoloMode();
 login();
 renderBoard();
 })();
+<script>
+(() => {
+  const CHRISTMAS_START = new Date('2026-12-24T00:00:00Z').getTime();
+  const CHRISTMAS_END = new Date('2027-01-02T00:00:00Z').getTime();
+
+  window.addEventListener('load', () => {
+    const originalFinishRound = window.finishRound;
+
+    if (typeof originalFinishRound === 'function') {
+      window.finishRound = function (...args) {
+        const now = Date.now();
+        const active = now >= CHRISTMAS_START && now < CHRISTMAS_END;
+
+        if (active) {
+          // This override increases positive XP once finishRound calculates its XP.
+          const earned = document.querySelector('#earned');
+          if (earned) {
+            const observer = new MutationObserver(() => {
+              const match = earned.textContent.match(/([+-]?[\d,]+)/);
+              if (!match) return;
+
+              const currentXp = Number(match[1].replace(/,/g, ''));
+              if (currentXp > 0) {
+                const boosted = Math.round(currentXp * 2.5);
+                earned.textContent = `🎄 Christmas 2.5× XP: +${boosted.toLocaleString()} XP`;
+              }
+              observer.disconnect();
+            });
+
+            observer.observe(earned, {
+              childList: true,
+              characterData: true,
+              subtree: true
+            });
+          }
+        }
+
+        return originalFinishRound.apply(this, args);
+      };
+    }
+  });
+})();
+</script>
 </script>
 </body>
 </html>
