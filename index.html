@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0911">
-<title>[XP] gRank v1.1</title>
+<title>[XP] gRank v1.6</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍥</text></svg>">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/handpose@0.1.0/dist/handpose.min.js"></script>
@@ -143,18 +143,18 @@ input:focus,select:focus{border-color:var(--purple)}
 <p class="muted">There are seven ranks. Each of the first six has five steps. A ranked win moves up one step; winning at step 5 promotes you to step 1 of the next rank. Four ranked losses before reaching step 5 drop you one rank. Grandmaster is protected from rank loss.</p>
 <div class="rank-grid">
 <div class="rank-card"><span class="rank-number">1</span><b>Bronze Beater</b></div>
-<div class="rank-card"><span class="rank-number">2</span><b>Silver Swooner</b></div>
+<div class="rank-card"><span class="rank-number">2</span><b>Silver stroker</b></div>
 <div class="rank-card"><span class="rank-number">3</span><b>Golden Gooner</b></div>
 <div class="rank-card"><span class="rank-number">4</span><b>Emerald Edger</b></div>
-<div class="rank-card"><span class="rank-number">5</span><b>Diamond Didi</b></div>
+<div class="rank-card"><span class="rank-number">5</span><b>Diamond diddy</b></div>
 <div class="rank-card"><span class="rank-number">6</span><b>Platinum Predictable</b></div>
-<div class="rank-card"><span class="rank-number">7</span><b>Grandmaster · protected</b></div>
+<div class="rank-card"><span class="rank-number">7</span><b>Grand-master-baiter</b></div>
 </div>
 <div class="guide-grid">
 <div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 100 XP for a completed game and a 1,000 XP win bonus.</p></div>
 <div class="guide-box guide-orange"><h3>Ranked</h3><p>1v1 for 14.5 seconds. Compare reps to win and progress through the ranks and their five steps.</p></div>
-<div class="guide-box guide-blue"><h3>Private</h3><p>Create a 3-digit room code and select a 1v1 or 2v2 format and round length. Share the code with friends. The room starts when it has the selected player count.</p></div>
-<div class="guide-box"><h3>XP and levels</h3><p>Levels 1–3 require 4,000 XP each; later levels require 8,500 XP each. At level 99 your name shows “99 [MAX]”.</p></div>
+<div class="guide-box guide-blue"><h3>Private</h3><p>doesnt work</p></div>
+<div class="guide-box"><h3>XP and levels</h3><p>Levels 1–3 require 4,000 XP each; later levels require 8,500 XP each. “99 [MAX]”.</p></div>
 </div>
 <p class="muted">Profiles used to log in are still stored in this browser. The global leaderboard stores public usernames and scores in Supabase; with public database write access, users can alter leaderboard records. Do not use this setup as secure authentication or trusted competitive scoring.</p>
 <button class="primary full" id="howClose">Close</button>
@@ -163,7 +163,7 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="overlay hidden" id="private"><div class="modal"><h2>Private Battle</h2><div class="tabs"><button class="selected" id="joinTab">Join room</button><button id="hostTab">Create room</button></div><div id="joinPane"><div class="field"><label>3-digit room code</label><input id="joinCode" maxlength="3" inputmode="numeric" placeholder="123"></div><button class="primary full" id="joinRoom">Join room</button></div><div id="hostPane" class="hidden"><div class="field"><label>Team format</label><select id="format"><option value="2">1v1 (2 players)</option><option value="4">2v2 (4 players)</option></select></div><div class="field"><label>Round duration</label><select id="duration"><option value="10">10 seconds</option><option value="14.5" selected>14.5 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></div><button class="primary full" id="createRoom">Create room</button></div><button class="secondary full" style="margin-top:9px" id="privateClose">Cancel</button><p class="error" id="privateError"></p></div></div>
 <div class="overlay hidden" id="matching"><div class="modal" style="text-align:center"><div class="spinner"></div><h2 id="matchingTitle">Finding a match</h2><p class="muted" id="matchingText">Searching for an opponent…</p><button class="secondary" id="cancel">Cancel</button></div></div>
 <div class="overlay hidden" id="roomWaiting"><div class="modal" style="text-align:center"><h2>Private room</h2><div class="room-code" id="codeDisplay"></div><p class="muted" id="roomState">Waiting for players…</p><div class="spinner"></div><button class="secondary" id="roomLeave">Leave room</button></div></div>
-<div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🏆</div><h1 id="resultTitle">Victory</h1><p id="resultScore"></p><p class="xp" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
+<div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🍆🥒</div><h1 id="resultTitle">you are the better gooner</h1><p id="resultScore"></p><p class="xp" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
 
 <script>
 (()=>{'use strict';
