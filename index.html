@@ -78,8 +78,7 @@ input:focus,select:focus{border-color:var(--purple)}
 .clock{text-align:center;font-size:20px;font-weight:800}
 .players{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .player{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#171421}
-.player video,.player canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.player canvas{z-index:2}
+.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
   
 .mirror{transform:scaleX(-1)}
@@ -125,7 +124,7 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="hud"><div><span id="leftName">Opponent</span><br><span class="score" id="leftScore">0</span></div><div class="clock" id="clock">Connecting…</div><div><span id="rightName">You</span><br><span class="score" id="rightScore">0</span></div></div>
 <div class="players">
 <section class="player"><div class="idle" id="idle">Connecting to opponent…</div><video id="opVideo" autoplay playsinline muted></video><span class="tag" id="opTag">Opponent</span><span class="badge" id="opBadge">0</span><div class="voice-controls"><button class="secondary" id="remoteMute" type="button">Unmute opponent</button><div class="voice-meter"><span>Mic</span><div class="voice-meter-track"><i id="remoteLevel"></i></div></div></div></section>
-<section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><canvas id="canvas" class="mirror" width="640" height="480"></canvas><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
+<section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
 </div>
 </main>
 
@@ -135,10 +134,10 @@ input:focus,select:focus{border-color:var(--purple)}
 <h2>How to play G Rank</h2>
 <p class="muted">One completed up-and-down hand movement is one rep. Keep your palm in view of the camera for the whole movement.</p>
 <div class="guide-grid">
-<div class="guide-box guide-green"><h3>🟢 1. Set up</h3><p>Allow camera access, sit or stand where your hand is visible, and keep the camera steady. The camera preview should show your hand and the tracking overlay.</p></div>
+<div class="guide-box guide-green"><h3>🟢 1. Set up</h3><p>Allow camera access, sit or stand where your hand is visible, and keep the camera steady. Hand tracking starts automatically.</p></div>
 <div class="guide-box guide-blue"><h3>🔵 2. Start low</h3><p>Hold your hand where you can move it comfortably. The game finds the center of your palm; it does not depend on a particular fingertip.</p></div>
-<div class="guide-box guide-orange"><h3>🟠 3. Move up</h3><p>Raise your hand at least 60 camera pixels from its starting center. The status label changes when the upward movement is detected.</p></div>
-<div class="guide-box guide-red"><h3>🔴 4. Move back down</h3><p>Lower your hand at least 60 pixels from the highest point reached. That completes one rep and adds one point. Repeat before the timer ends.</p></div>
+<div class="guide-box guide-orange"><h3>🟠 3. Move up</h3><p>Raise your hand about 30 camera pixels from its starting center. The status label changes when the upward movement is detected.</p></div>
+<div class="guide-box guide-red"><h3>🔴 4. Move back down</h3><p>Lower your hand about 30 pixels from the highest point reached. That completes one rep and adds one point. Repeat before the timer ends.</p></div>
 </div>
 <h3 style="margin:16px 0 6px">Ranks and ranked progress</h3>
 <p class="muted">There are seven ranks. Each of the first six has five steps. A ranked win moves up one step; winning at step 5 promotes you to step 1 of the next rank. Four ranked losses before reaching step 5 drop you one rank. Grandmaster is protected from rank loss.</p>
@@ -173,16 +172,18 @@ const $=id=>document.getElementById(id);
 const RANKS=['Bronze Beater','Silver Swooner','Golden Gooner','Emerald Edger','Diamond Didi','Platinum Predictable','Grandmaster'];
 const SUPABASE_URL='https://pvezvjojpezaaebjtjzs.supabase.co';
 const SUPABASE_KEY='sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi';
-const TRACK_W=96,TRACK_H=72,TRACK_RADIUS=4,SEARCH_RADIUS=14;
-const HAND_MOVE_PIXELS=9; // about 60 pixels in the 640-pixel camera image
+const TRACK_W=96,TRACK_H=72,PATCH_RADIUS=4,FALLBACK_MS=600,PATCH_TOLERANCE=75;
+const HAND_MOVE_PIXELS=4.5;
 
 let me=null,db=null,lobby=null,room=null,roomCode=null,isHost=false;
 let stream=null,peer=null,uid=crypto.randomUUID(),opponent=null;
 let mode='casual',duration=14500,format=2,paired=false,active=false;
 let roundId=null,score=0,otherScore=0,clockTimer=null,raf=0,createAccount=false;
 let handCycleStartY=null,handPeakY=null,handPhase='down';
-let motionCanvas=null,motionContext=null,previousGray=null,latestGray=null;
-let trackX=null,trackY=null,trackConfidence=0,soloEndAt=0;
+let motionCanvas=null,motionContext=null,grayFrame=null;
+let detector=null,detectorLoading=false,detectorError=false,lastVideoTime=-1,lastMPTime=0,lastPatchTime=0;
+let patch=null,patchPosition=null,previousMPPosition=null;
+let trackX=null,trackY=null,velocity={x:0,y:0},soloEndAt=0;
 let remoteAudioContext=null,remoteAnalyser=null,remoteMeterFrame=0;
 let remoteMeterData=null,remoteAudioStream=null,remoteAudioMuted=true;
 
@@ -410,6 +411,7 @@ function addSoloMode(){
 async function camera(){
   if(stream){
     if(!raf)detect();
+    if(!detector&&!detectorLoading)loadHandLandmarker();
     return;
   }
   if(!navigator.mediaDevices?.getUserMedia){
@@ -434,13 +436,21 @@ stream=await navigator.mediaDevices.getUserMedia({
     motionCanvas.width=TRACK_W;
     motionCanvas.height=TRACK_H;
     motionContext=motionCanvas.getContext('2d',{willReadFrequently:true});
-    previousGray=null;
-    latestGray=null;
+    grayFrame=null;
+    patch=null;
+    patchPosition=null;
+    previousMPPosition=null;
     trackX=null;
     trackY=null;
+    handCycleStartY=null;
+    handPeakY=null;
+    handPhase='down';
+    velocity={x:0,y:0};
+    lastVideoTime=-1;
 
-    setHandStatus('Click the center of your palm to track it');
+    setHandStatus('Loading automatic hand tracking…');
     detect();
+    loadHandLandmarker();
   }catch(e){
     if(stream){
       stream.getTracks().forEach(t=>t.stop());
@@ -450,111 +460,210 @@ stream=await navigator.mediaDevices.getUserMedia({
   }
 }
 
+async function loadHandLandmarker(){
+  if(detector||detectorLoading)return;
+  detectorLoading=true;
+  try{
+    const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+    const vision=await mp.FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+    );
+    const options={
+      baseOptions:{
+        modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+        delegate:'GPU'
+      },
+      runningMode:'VIDEO',
+      numHands:1,
+      minHandDetectionConfidence:0.3,
+      minHandPresenceConfidence:0.3,
+      minTrackingConfidence:0.3
+    };
+
+    try{
+      detector=await mp.HandLandmarker.createFromOptions(vision,options);
+    }catch{
+      options.baseOptions.delegate='CPU';
+      detector=await mp.HandLandmarker.createFromOptions(vision,options);
+    }
+    detectorError=false;
+    setHandStatus('Show your hand to the camera');
+  }catch(error){
+    detectorError=true;
+    console.error('Could not load MediaPipe hand tracking:',error);
+    setHandStatus('Hand tracking could not load. Check your connection and try again.');
+  }finally{
+    detectorLoading=false;
+  }
+}
+
+function clamp(n,min,max){
+  return Math.max(min,Math.min(max,n));
+}
+
+function median(values){
+  values.sort((a,b)=>a-b);
+  return values[values.length>>1];
+}
+
+function getGrayFrame(){
+  motionContext.drawImage($('myVideo'),0,0,TRACK_W,TRACK_H);
+  const rgba=motionContext.getImageData(0,0,TRACK_W,TRACK_H).data;
+  const gray=new Uint8Array(TRACK_W*TRACK_H);
+  for(let i=0,p=0;i<rgba.length;i+=4,p++){
+    gray[p]=(rgba[i]*.299+rgba[i+1]*.587+rgba[i+2]*.114)|0;
+  }
+  return gray;
+}
+
+function getMediaPipePoint(landmarks){
+  const ids=[0,5,9,13,17];
+  const nx=median(ids.map(i=>landmarks[i].x));
+  const ny=median(ids.map(i=>landmarks[i].y));
+  return{
+    x:clamp(nx*TRACK_W,PATCH_RADIUS+1,TRACK_W-PATCH_RADIUS-2),
+    y:clamp(ny*TRACK_H,PATCH_RADIUS+1,TRACK_H-PATCH_RADIUS-2)
+  };
+}
+
+function makePatch(image,cx,cy){
+  const radius=PATCH_RADIUS;
+  cx=clamp(Math.round(cx),radius,TRACK_W-radius-1);
+  cy=clamp(Math.round(cy),radius,TRACK_H-radius-1);
+  const values=[];
+  for(let y=-radius;y<=radius;y++){
+    for(let x=-radius;x<=radius;x++){
+      values.push(image[(cy+y)*TRACK_W+cx+x]);
+    }
+  }
+  const average=values.reduce((a,b)=>a+b,0)/values.length;
+  return{radius,values:values.map(value=>value-average)};
+}
+
+function comparePatch(reference,image,cx,cy){
+  const radius=reference.radius;
+  cx=clamp(Math.round(cx),radius,TRACK_W-radius-1);
+  cy=clamp(Math.round(cy),radius,TRACK_H-radius-1);
+  const values=[];
+  for(let y=-radius;y<=radius;y++){
+    for(let x=-radius;x<=radius;x++){
+      values.push(image[(cy+y)*TRACK_W+cx+x]);
+    }
+  }
+  const average=values.reduce((a,b)=>a+b,0)/values.length;
+  let totalError=0;
+  for(let i=0;i<values.length;i++){
+    totalError+=Math.abs((values[i]-average)-reference.values[i]);
+  }
+  return totalError/values.length;
+}
+
+function anchorPatchToHand(point,now){
+  if(previousMPPosition){
+    const dt=Math.max(.015,(now-lastMPTime)/1000);
+    const nextVelocity={
+      x:(point.x-previousMPPosition.x)/dt,
+      y:(point.y-previousMPPosition.y)/dt
+    };
+    velocity.x=velocity.x*.35+nextVelocity.x*.65;
+    velocity.y=velocity.y*.35+nextVelocity.y*.65;
+  }
+  patchPosition=point;
+  patch=makePatch(grayFrame,point.x,point.y);
+  previousMPPosition=point;
+  lastMPTime=now;
+  lastPatchTime=now;
+}
+
+function findPatch(now){
+  if(!patch||!patchPosition||!grayFrame)return null;
+  const elapsed=Math.min(.12,Math.max(0,(now-lastPatchTime)/1000));
+  const predicted={
+    x:patchPosition.x+velocity.x*elapsed,
+    y:patchPosition.y+velocity.y*elapsed
+  };
+  let best={error:Infinity,x:predicted.x,y:predicted.y};
+
+  function search(centerX,centerY,range,step){
+    const r=patch.radius;
+    const x0=clamp(Math.round(centerX-range),r,TRACK_W-r-1);
+    const x1=clamp(Math.round(centerX+range),r,TRACK_W-r-1);
+    const y0=clamp(Math.round(centerY-range),r,TRACK_H-r-1);
+    const y1=clamp(Math.round(centerY+range),r,TRACK_H-r-1);
+    for(let y=y0;y<=y1;y+=step){
+      for(let x=x0;x<=x1;x+=step){
+        const error=comparePatch(patch,grayFrame,x,y);
+        if(error<best.error)best={error,x,y};
+      }
+    }
+  }
+
+  search(predicted.x,predicted.y,12,2);
+  search(best.x,best.y,2,1);
+  return best.error<=PATCH_TOLERANCE?{x:best.x,y:best.y}:null;
+}
+
+function acceptTrackedPoint(point){
+  trackX=point.x;
+  trackY=point.y;
+  if(handCycleStartY===null){
+    handCycleStartY=trackY;
+    handPhase='down';
+    handPeakY=null;
+    if(mode==='solo'&&!active)startSoloTimer();
+    else setHandStatus(active?'Hand detected — keep moving':'Hand detected — ready for the round');
+  }
+  if(active)scoreMovement(trackY);
+}
+
 function detect(){
   if(!stream)return;
 
   const video=$('myVideo');
-  if(video.readyState>=2&&motionContext){
+  if(video.readyState>=2&&motionContext&&video.currentTime!==lastVideoTime){
     try{
-      motionContext.drawImage(video,0,0,TRACK_W,TRACK_H);
-      const rgba=motionContext.getImageData(0,0,TRACK_W,TRACK_H).data;
-      const gray=new Uint8Array(TRACK_W*TRACK_H);
+      lastVideoTime=video.currentTime;
+      grayFrame=getGrayFrame();
+      const now=performance.now();
+      let handDetected=false;
 
-      for(let i=0,p=0;i<rgba.length;i+=4,p++){
-        gray[p]=(rgba[i]*.299+rgba[i+1]*.587+rgba[i+2]*.114)|0;
+      if(detector){
+        const result=detector.detectForVideo(video,now);
+        if(result.landmarks?.length){
+          const point=getMediaPipePoint(result.landmarks[0]);
+          anchorPatchToHand(point,now);
+          acceptTrackedPoint(point);
+          handDetected=true;
+        }
       }
 
-      latestGray=gray;
-      if(trackX!==null&&previousGray)trackMotion(gray);
-      previousGray=gray;
+      if(!handDetected&&patch&&now-lastMPTime<FALLBACK_MS){
+        const found=findPatch(now);
+        if(found){
+          const dt=Math.max(.01,(now-lastPatchTime)/1000);
+          velocity.x=velocity.x*.4+((found.x-patchPosition.x)/dt)*.6;
+          velocity.y=velocity.y*.4+((found.y-patchPosition.y)/dt)*.6;
+          patchPosition=found;
+          lastPatchTime=now;
+          acceptTrackedPoint(found);
+        }else{
+          setHandStatus('Hand tracking lost — show your hand to the camera');
+        }
+      }else if(!handDetected&&!patch){
+        setHandStatus(detectorLoading
+          ?'Loading automatic hand tracking…'
+          :detectorError
+            ?'Hand tracking could not load. Check your connection and try again.'
+            :'Show your hand to the camera');
+      }else if(!handDetected&&now-lastMPTime>=FALLBACK_MS){
+        setHandStatus('Hand tracking lost — show your hand to the camera');
+      }
     }catch(e){
       console.warn('Camera frame tracking skipped:',e);
     }
   }
 
   raf=requestAnimationFrame(detect);
-}
-
-function trackMotion(current){
-  let bestX=trackX,bestY=trackY,bestError=Infinity;
-  const r=TRACK_RADIUS;
-  const min=r+1,maxX=TRACK_W-r-2,maxY=TRACK_H-r-2;
-
-  for(let dy=-SEARCH_RADIUS;dy<=SEARCH_RADIUS;dy++){
-    for(let dx=-SEARCH_RADIUS;dx<=SEARCH_RADIUS;dx++){
-      const candidateX=trackX+dx;
-      const candidateY=trackY+dy;
-      if(candidateX<min||candidateX>maxX||candidateY<min||candidateY>maxY)continue;
-
-      let oldMean=0,newMean=0,count=0;
-      for(let py=-r;py<=r;py++){
-        for(let px=-r;px<=r;px++){
-          oldMean+=previousGray[(trackY+py)*TRACK_W+trackX+px];
-          newMean+=current[(candidateY+py)*TRACK_W+candidateX+px];
-          count++;
-        }
-      }
-      oldMean/=count;
-      newMean/=count;
-
-      let error=0;
-      for(let py=-r;py<=r;py++){
-        for(let px=-r;px<=r;px++){
-          const oldPixel=previousGray[(trackY+py)*TRACK_W+trackX+px]-oldMean;
-          const newPixel=current[(candidateY+py)*TRACK_W+candidateX+px]-newMean;
-          error+=Math.abs(oldPixel-newPixel);
-        }
-      }
-
-      error/=count;
-      if(error<bestError){
-        bestError=error;
-        bestX=candidateX;
-        bestY=candidateY;
-      }
-    }
-  }
-
-  trackConfidence=bestError;
-  if(bestError<48){
-    trackX=bestX;
-    trackY=bestY;
-    drawTrackedPoint();
-    scoreMovement(trackY);
-  }else{
-    setHandStatus('Tracking lost — click your palm to recalibrate');
-  }
-}
-
-function drawTrackedPoint(){
-  const canvas=$('canvas');
-  const ctx=canvas.getContext('2d');
-  const scaleX=canvas.width/TRACK_W;
-  const scaleY=canvas.height/TRACK_H;
-  const x=trackX*scaleX;
-  const y=trackY*scaleY;
-  const targetY=handPhase==='down'
-    ?handCycleStartY-HAND_MOVE_PIXELS
-    :(handPeakY??trackY)+HAND_MOVE_PIXELS;
-
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.save();
-  ctx.setLineDash([7,7]);
-  ctx.lineWidth=2;
-  ctx.strokeStyle=handPhase==='down'?'#47d99a':'#ff6677';
-  ctx.beginPath();
-  ctx.moveTo(0,targetY*scaleY);
-  ctx.lineTo(canvas.width,targetY*scaleY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.arc(x,y,12,0,Math.PI*2);
-  ctx.fillStyle=trackConfidence<30?'#47d99a':'#ffd56a';
-  ctx.fill();
-  ctx.lineWidth=3;
-  ctx.strokeStyle='#fff';
-  ctx.stroke();
-  ctx.restore();
 }
 
 function scoreMovement(y){
@@ -594,39 +703,6 @@ function setHandStatus(text){
   if(status)status.textContent=text;
 }
 
-/* Click the palm in the mirrored preview to seed the frame tracker. */
-$('canvas').addEventListener('click',event=>{
-  if(!latestGray)return;
-
-  const rect=event.currentTarget.getBoundingClientRect();
-  const displayX=(event.clientX-rect.left)/rect.width;
-  const displayY=(event.clientY-rect.top)/rect.height;
-
-  trackX=Math.max(TRACK_RADIUS+1,Math.min(
-    TRACK_W-TRACK_RADIUS-2,
-    Math.round((1-displayX)*TRACK_W)
-  ));
-  trackY=Math.max(TRACK_RADIUS+1,Math.min(
-    TRACK_H-TRACK_RADIUS-2,
-    Math.round(displayY*TRACK_H)
-  ));
-
-  previousGray=latestGray.slice();
-  handCycleStartY=trackY;
-  handPeakY=null;
-  handPhase='down';
-  trackConfidence=0;
-  drawTrackedPoint();
-
-  if(mode==='solo'&&!active){
-    startSoloTimer();
-  }else{
-    setHandStatus(active
-      ?'Palm calibrated — move up and down'
-      :'Palm calibrated — start or join a match');
-  }
-});
-
 async function startSolo(){
   mode='solo';
   duration=10000;
@@ -646,8 +722,8 @@ async function startSolo(){
     $('myTag').textContent='Solo';
     $('opTag').textContent='Solo';
     $('idle').style.display='none';
-    $('clock').textContent='Calibrate';
-    setHandStatus('Click the center of your palm to calibrate and start');
+    $('clock').textContent='Waiting for hand';
+    setHandStatus('Show your hand to the camera to start automatically');
   }catch(e){
     alert(e.message||'Could not start the camera.');
     cleanupToMenu();
@@ -970,12 +1046,17 @@ function cleanupToMenu(){
     stream=null;
   }
   $('myVideo').srcObject=null;
-  previousGray=null;
-  latestGray=null;
+  grayFrame=null;
   motionCanvas=null;
   motionContext=null;
+  patch=null;
+  patchPosition=null;
+  previousMPPosition=null;
   trackX=null;
   trackY=null;
+  handCycleStartY=null;
+  handPeakY=null;
+  velocity={x:0,y:0};
   remoteAudioMuted=true;
   $('opVideo').muted=true;
   $('remoteMute').textContent='Unmute opponent';
