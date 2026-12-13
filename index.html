@@ -113,7 +113,92 @@ input:focus,select:focus{border-color:var(--purple)}
 .voice-controls button{padding:7px 10px;font-size:12px}
 .voice-meter{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #ffffff22;border-radius:9px;background:#09080ddd;font-size:11px}
 .voice-meter-track{width:90px;height:7px;overflow:hidden;border-radius:9px;background:#342e46}
-.voice-meter-track i{display:block;width:0;height:100%;border-radius:9px;background:var(--green);transition:width .08s}@media(max-width:720px){.shell{padding:14px}.modes{grid-template-columns:1fr}.mode{min-height:180px}.overview{grid-template-columns:1fr}.players{grid-template-columns:1fr}.arena{padding:6px 14px 24px}.top{margin-bottom:14px}.top-search{order:5;max-width:none;min-width:100%}.chat-layout{grid-template-columns:1fr}.chat-panel{min-height:0}.guide-grid,.rank-grid{grid-template-columns:1fr}}
+.voice-meter-track i{display:block;width:0;height:100%;border-radius:9px;background:var(--green);transition:width .08s}
+
+/* Keep the existing palette while giving the app a calmer, more consistent rhythm. */
+:root{--orange:#ff9b4a}
+body{background:var(--bg);letter-spacing:.01em}
+.shell{max-width:1180px;padding:28px 24px 48px}
+.top{min-height:58px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{font-size:23px}
+.profile,.secondary,.primary,.action,.main-tabs button{border-radius:12px;transition:background-color .18s ease,border-color .18s ease,filter .18s ease,transform .18s ease}
+.profile{background:transparent}
+.card{background:var(--panel);border-color:#292434;border-radius:20px;padding:22px;box-shadow:0 12px 32px #00000012}
+.overview{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+.overview>.card{min-height:146px}
+.summary h2{font-size:23px;letter-spacing:-.03em}
+.progress{height:9px;margin-top:14px;background:#302a3b}
+.rank-progress{height:5px;margin-top:8px}
+.rank-progress i{background:var(--orange)}
+.modes{gap:16px;margin:18px 0}
+.mode{min-height:225px;padding:23px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.mode:nth-child(1){background:linear-gradient(145deg,#17261f,var(--panel) 58%)}
+.mode:nth-child(2){background:linear-gradient(145deg,#2b2017,var(--panel) 58%)}
+.mode:nth-child(3){background:linear-gradient(145deg,#211b32,var(--panel) 58%)}
+.mode:hover{transform:translateY(-2px);border-color:#484055;box-shadow:0 16px 36px #0003}
+.mode h2{font-size:20px;letter-spacing:-.02em}
+.mode p{line-height:1.65}
+.online{padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px}
+.action{min-height:46px}
+.action:hover{transform:translateY(-1px);box-shadow:none;filter:brightness(1.06)}
+.action:active{transform:translateY(0)}
+.casual{background:var(--green);color:#082218}
+.ranked{background:var(--orange);color:#2c1904}
+.private{background:var(--purple2);color:white}
+.primary{background:var(--purple2)}
+.secondary{background:#211d2b}
+.primary:hover,.secondary:hover,.profile:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+input,select{border-radius:12px;background:#100e16}
+.lookup{margin-top:18px}
+.lookup h2,.chat-layout h2{letter-spacing:-.025em}
+.row{padding:13px 2px}
+.chat-layout{gap:16px}
+.chat-panel{min-height:420px}
+.chat-messages{height:330px}
+.chat-message{border-radius:14px;padding:10px 13px}
+.chat-message.mine{background:#30254d}
+.overlay{background:#08070dcc}
+.modal{border-radius:20px;background:#171421;padding:26px;box-shadow:0 24px 80px #0007}
+.arena{max-width:1180px;padding:24px}
+.hud{margin:0 0 16px;padding:17px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.score{font-variant-numeric:tabular-nums}
+.clock{min-width:114px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#100e16;font-variant-numeric:tabular-nums}
+.players{gap:16px}
+.player{border-radius:20px;background:#15121e}
+.battle-meter{margin-top:16px;padding:17px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.battle-meter-labels{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px;font-weight:700}
+.battle-meter-labels span:last-child{text-align:right}
+.battle-track{display:flex;height:12px;overflow:hidden;border-radius:999px;background:#302a3b}
+.battle-track span{height:100%;transition:flex-basis .2s ease}
+.battle-opponent{background:var(--orange)}
+.battle-you{background:var(--purple)}
+.countdown-overlay{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:#08070dbb;backdrop-filter:blur(8px)}
+.countdown-card{width:min(300px,100%);padding:30px;text-align:center;border:1px solid #ffffff24;border-radius:24px;background:#171421f2;box-shadow:0 24px 80px #0008}
+.countdown-card p{margin:0;color:var(--muted)}
+.countdown-number{display:block;margin:4px 0;font-size:88px;line-height:1;font-weight:850;letter-spacing:-.08em;color:var(--purple);font-variant-numeric:tabular-nums}
+.result h1{letter-spacing:-.04em}
+@media(max-width:720px){
+  .shell{padding:14px 14px 32px}
+  .top{margin-bottom:18px;padding-bottom:14px}
+  .top-search{order:5;max-width:none;min-width:100%}
+  .overview{grid-template-columns:1fr}
+  .overview>.card{min-height:auto}
+  .modes{grid-template-columns:1fr;gap:12px;margin:14px 0}
+  .mode{min-height:190px}
+  .players{grid-template-columns:1fr}
+  .arena{padding:12px}
+  .hud{grid-template-columns:1fr auto 1fr;gap:5px;padding:13px 10px;font-size:13px}
+  .score{font-size:24px}
+  .clock{min-width:84px;padding:7px 8px;font-size:16px}
+  .battle-meter{padding:14px}
+  .chat-layout{grid-template-columns:1fr}
+  .chat-panel{min-height:0}
+  .guide-grid,.rank-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
 </style>
 </head>
 <body>
@@ -127,7 +212,7 @@ input:focus,select:focus{border-color:var(--purple)}
 <section class="card search-results hidden" id="searchResults" aria-live="polite"></section>
 <div id="homeView">
 <section class="overview">
-<div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress"><i id="xpbar"></i></div><div class="summary" style="margin-top:7px"><small id="xptext">Log in to play</small><small id="rankprogress"></small></div></div>
+<div class="card"><div class="summary"><div><small>LEVEL <span class="help" title="Levels 1–3 require 4,000 XP each; later levels require 8,500 XP.">?</span></small><h2 id="level">—</h2></div><div style="text-align:right"><small>RANK <span class="help" title="Win ranked matches to advance through seven ranks.">?</span></small><h2 id="rank">—</h2></div></div><div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="xpbar"></i></div><div class="summary" style="margin-top:7px"><small id="xptext">Log in to play</small><small id="rankprogress"></small></div><div class="progress rank-progress" role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="rankbar"></i></div></div>
 <div class="card"><h2 style="margin:0 0 5px">Ready to compete?</h2><span class="muted">Keep your hand visible and move it up and down to score reps.</span><p style="margin:12px 0 0"><button class="secondary" id="howOpen">How to play <span class="help">?</span></button></p></div>
 </section>
 <section class="modes">
@@ -153,6 +238,8 @@ input:focus,select:focus{border-color:var(--purple)}
 <section class="player"><div class="idle" id="idle">Connecting to opponent…</div><video id="opVideo" autoplay playsinline muted></video><span class="tag" id="opTag">Opponent</span><span class="badge" id="opBadge">0</span><div class="voice-controls"><button class="secondary" id="remoteMute" type="button">Unmute opponent</button><div class="voice-meter"><span>Mic</span><div class="voice-meter-track"><i id="remoteLevel"></i></div></div></div></section>
 <section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
 </div>
+<section class="battle-meter" aria-label="Live score share"><div class="battle-meter-labels"><span id="opponentPercent">Opponent 50%</span><span id="youPercent">You 50%</span></div><div class="battle-track" role="img" aria-label="Score share"><span class="battle-opponent" id="opponentShare" style="flex-basis:50%"></span><span class="battle-you" id="youShare" style="flex-basis:50%"></span></div></section>
+<div class="countdown-overlay hidden" id="countdownOverlay" aria-live="assertive" aria-atomic="true"><div class="countdown-card"><p>The battle starts in</p><strong class="countdown-number" id="countdownNumber">3</strong><p>Get ready</p></div></div>
 </main>
 
 <div class="overlay hidden" id="auth"><div class="modal"><h1>Welcome to G Rank</h1><p class="muted">Your profile is saved on this browser.</p><div class="tabs"><button id="loginTab" class="selected">Log in</button><button id="createTab">Create account</button></div><form id="authForm"><div class="field"><label>Username</label><input id="username" maxlength="20" autocomplete="username" required></div><div class="field"><label>4-digit PIN</label><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div><div class="field hidden" id="confirmWrap"><label>Confirm PIN</label><input id="pinConfirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></div><p class="error" id="authError"></p><button class="primary full" id="authSubmit">Continue</button></form></div></div>
@@ -248,10 +335,15 @@ function refresh(){
   $('xptext').textContent=p.lv===99
     ?'Maximum level reached'
     :`${p.rest.toLocaleString()} / ${p.need.toLocaleString()} XP`;
-  $('xpbar').style.width=`${p.lv===99?100:p.rest/p.need*100}%`;
+  const xpPercent=p.lv===99?100:p.rest/p.need*100;
+  $('xpbar').style.width=`${xpPercent}%`;
+  $('xpbar').parentElement.setAttribute('aria-valuenow',String(Math.round(xpPercent)));
   $('rankprogress').textContent=me.rank>=6
     ?'MAX RANK'
     :`Step ${me.step||1} / 5`;
+  const rankPercent=me.rank>=6?100:(Math.min(5,Math.max(1,me.step||1))/5)*100;
+  $('rankbar').style.width=`${rankPercent}%`;
+  $('rankbar').parentElement.setAttribute('aria-valuenow',String(Math.round(rankPercent)));
   renderBoard();
 }
 
@@ -1110,6 +1202,7 @@ function startSoloTimer(){
 function setScore(){
   $('rightScore').textContent=score;
   $('myBadge').textContent=score;
+  updateBattleMeter();
   if(lobby){
     lobby.send({
       type:'broadcast',
@@ -1122,6 +1215,16 @@ function setOtherScore(n){
   otherScore=n;
   $('leftScore').textContent=n;
   $('opBadge').textContent=n;
+  updateBattleMeter();
+}
+function updateBattleMeter(){
+  const total=Math.max(0,Number(score)||0)+Math.max(0,Number(otherScore)||0);
+  const opponentShare=total===0?50:Math.round((Math.max(0,otherScore)/total)*100);
+  const youShare=100-opponentShare;
+  $('opponentShare').style.flexBasis=`${opponentShare}%`;
+  $('youShare').style.flexBasis=`${youShare}%`;
+  $('opponentPercent').textContent=`${opponent?.username||'Opponent'} ${opponentShare}%`;
+  $('youPercent').textContent=`You ${youShare}%`;
 }
 function displayArena(){
   $('menu').classList.add('hidden');
@@ -1262,7 +1365,7 @@ async function setupPeer(){
 async function signal(p){
   if(!p||p.from===uid)return;
   if(p.type==='score'){setOtherScore(Number(p.score)||0);return}
-  if(p.type==='start'){startRound(p.token,p.endAt);return}
+  if(p.type==='start'){startRound(p.token,p.endAt,p.startAt);return}
   if(p.type==='end'){
     if(p.token===roundId)finishRound(true);
     return;
@@ -1283,26 +1386,38 @@ async function signal(p){
     catch(err){console.warn('ICE candidate ignored',err)}
   }
 }
-function startRound(token,endAt){
-  if(active||!Number.isFinite(endAt))return;
+function startRound(token,endAt,startAt=Date.now()){
+  if(active||roundId===token||!Number.isFinite(endAt)||!Number.isFinite(startAt))return;
   $('roomWaiting').classList.add('hidden');
   roundId=token;
-  active=true;
+  active=false;
   score=0;
   otherScore=0;
-  handCycleStartY=trackY;
+  handCycleStartY=null;
   handPeakY=null;
   handPhase='down';
   setScore();
   setOtherScore(0);
   displayArena();
+  $('countdownOverlay').classList.remove('hidden');
   clearInterval(clockTimer);
 
   clockTimer=setInterval(()=>{
+    if(Date.now()<startAt){
+      $('countdownNumber').textContent=String(Math.max(1,Math.ceil((startAt-Date.now())/1000)));
+      $('clock').textContent=`Starts in ${Math.max(1,Math.ceil((startAt-Date.now())/1000))}`;
+      return;
+    }
+    if(!active){
+      active=true;
+      handCycleStartY=trackY;
+      $('countdownOverlay').classList.add('hidden');
+      setHandStatus('Go! Move your hand up and down');
+    }
     const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));
     $('clock').textContent=`${n}s`;
     if(Date.now()>=endAt)finishRound(false);
-  },100);
+  },50);
 }
 function finishRound(remote){
   if(!active)return;
@@ -1383,6 +1498,8 @@ const xp=mode==='casual'
 function cleanupToMenu(){
   active=false;
   clearInterval(clockTimer);
+  clockTimer=null;
+  roundId=null;
   if(raf)cancelAnimationFrame(raf);
   raf=0;
 
@@ -1540,9 +1657,10 @@ async function matched(){
 
   if(uid.localeCompare(opponent.id)<0){
     const token=crypto.randomUUID();
-    const endAt=Date.now()+duration;
-    send({type:'start',token,endAt});
-    startRound(token,endAt);
+    const startAt=Date.now()+3000;
+    const endAt=startAt+duration;
+    send({type:'start',token,startAt,endAt});
+    startRound(token,endAt,startAt);
   }else{
     $('clock').textContent='Get ready…';
   }
@@ -1588,6 +1706,7 @@ async function privateJoin(code,asHost,players,seconds){
     await ensureDb();
     await camera();
 
+    let roomRoundStarted=false;
     lobby=db.channel(`grank-private-${code}`,{
       config:{broadcast:{self:false},presence:{key:uid}}
     });
@@ -1599,20 +1718,22 @@ async function privateJoin(code,asHost,players,seconds){
       $('roomState').textContent=`${playersNow.length} / ${format} players in room`;
       setOnline('private',Object.keys(state).length);
 
-      if(isHost&&playersNow.length===format&&!active){
+      if(isHost&&playersNow.length===format&&!roomRoundStarted){
+        roomRoundStarted=true;
         const token=crypto.randomUUID();
-        const endAt=Date.now()+duration;
+        const startAt=Date.now()+3000;
+        const endAt=startAt+duration;
         lobby.send({
           type:'broadcast',
           event:'room',
-          payload:{type:'start',token,endAt,players:format}
+          payload:{type:'start',token,startAt,endAt,players:format}
         });
-        setTimeout(()=>startRound(token,endAt),150);
+        setTimeout(()=>startRound(token,endAt,startAt),150);
       }
     });
 
     lobby.on('broadcast',{event:'room'},({payload:p})=>{
-      if(p?.type==='start'&&p.players===format)startRound(p.token,p.endAt);
+      if(p?.type==='start'&&p.players===format)startRound(p.token,p.endAt,p.startAt);
       if(p?.type==='end')cleanupToMenu();
     });
     lobby.on('broadcast',{event:'game'},({payload:p})=>signal(p));
