@@ -178,6 +178,29 @@ input,select{border-radius:12px;background:#100e16}
 .countdown-card p{margin:0;color:var(--muted)}
 .countdown-number{display:block;margin:4px 0;font-size:88px;line-height:1;font-weight:850;letter-spacing:-.08em;color:var(--purple);font-variant-numeric:tabular-nums}
 .result h1{letter-spacing:-.04em}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.feature-grid h2{margin:0 0 8px}
+.challenge-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.challenge-item:last-child{border-bottom:0}
+.challenge-title{display:flex;justify-content:space-between;gap:12px}
+.challenge-progress{height:6px;margin-top:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat-item{padding:10px;border:1px solid var(--line);border-radius:11px;background:#100e16}
+.stat-item b{display:block;font-size:19px}
+.history-list{max-height:230px;overflow:auto}
+.history-list .row{font-size:13px}
+.training-feedback{margin:12px 0;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted)}
+.room-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.room-roster{text-align:left;margin:12px 0;padding:0;list-style:none}
+.room-roster li{padding:7px 9px;border-bottom:1px solid var(--line)}
+.room-roster li:last-child{border:0}
+.badge-list{color:var(--muted);font-size:13px}
+body.large-text{font-size:18px}
+body.large-text .help,body.large-text small{font-size:1em}
+body.theme-ocean{--purple:#6ed7ff;--purple2:#1684b8;--panel:#111a25;--panel2:#172436}
+body.theme-rose{--purple:#ff8eb2;--purple2:#c74775;--panel:#21141d;--panel2:#2b1a27}
+body.theme-forest{--purple:#86e2a8;--purple2:#318451;--panel:#142019;--panel2:#1a2a21}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 @media(max-width:720px){
   .shell{padding:14px 14px 32px}
   .top{margin-bottom:18px;padding-bottom:14px}
@@ -195,6 +218,8 @@ input,select{border-radius:12px;background:#100e16}
   .chat-layout{grid-template-columns:1fr}
   .chat-panel{min-height:0}
   .guide-grid,.rank-grid{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
@@ -205,7 +230,7 @@ input,select{border-radius:12px;background:#100e16}
 <div class="shell" id="menu">
 <header class="top">
 <div>g<b class="logo">Rank</b></div>
-<nav class="main-tabs"><button class="secondary selected" id="homeTab" type="button">Home</button><button class="secondary" id="chatTab" type="button">Chat</button></nav>
+<nav class="main-tabs"><button class="secondary selected" id="homeTab" type="button">Home</button><button class="secondary" id="chatTab" type="button">Chat</button><button class="secondary" id="accessibilityOpen" type="button">Settings</button></nav>
 <div class="top-search"><input id="profileSearch" placeholder="Search players" aria-label="Search profiles"><button class="secondary" id="profileSearchButton" type="button">Search</button></div>
 <button class="profile" id="profileButton">Log in</button>
 </header>
@@ -216,10 +241,16 @@ input,select{border-radius:12px;background:#100e16}
 <div class="card"><h2 style="margin:0 0 5px">Ready to compete?</h2><span class="muted">Keep your hand visible and move it up and down to score reps.</span><p style="margin:12px 0 0"><button class="secondary" id="howOpen">How to play <span class="help">?</span></button></p></div>
 </section>
 <section class="modes">
-<article class="card mode"><span class="online" id="casualOnline">— online</span><h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +100 XP per game and +1,000 XP for a win.">?</span></h2><p>Quick matches without affecting your rank.</p><button class="action casual" data-queue="casual">Find Casual Match</button></article>
+<article class="card mode"><span class="online" id="casualOnline">— online</span><h2>Casual Battle <span class="help" title="1v1 · 14.5 seconds · +600 XP per game and +3,000 XP for a win.">?</span></h2><p>Quick matches without affecting your rank.</p><button class="action casual" data-queue="casual">Find Casual Match</button></article>
 <article class="card mode"><span class="online" id="rankedOnline">— online</span><h2>Ranked Battle <span class="help" title="1v1 · A win advances one of five steps. Lose four times before step 5 to drop one rank. Grandmaster is protected.">?</span></h2><p>Climb seven ranks, from Bronze Beater to Grandmaster.</p><button class="action ranked" data-queue="ranked">Find Ranked Match</button></article>
+<article class="card mode"><span class="online" id="duosOnline">— online</span><h2>Casual: Duos</h2><p>Join a 2v2 casual match. Your team score combines both teammates’ reps.</p><button class="action casual" data-queue="casual-duos">Find Duos Match</button></article>
 <article class="card mode"><span class="online" id="privateOnline">— online</span><h2>Private Battle <span class="help" title="Use a 3-digit room code; choose 1v1 or 2v2 and round length.">?</span></h2><p>Set up a private room and invite friends.</p><button class="action private" id="privateOpen">Private Lobby</button></article>
 </section>
+<section class="feature-grid">
+<article class="card"><h2>Daily challenges</h2><p class="muted">Complete goals to earn bonus XP. Progress resets daily.</p><div id="challengeList" aria-live="polite"></div></article>
+<article class="card"><h2>Stats &amp; match history</h2><div id="statsSummary" class="muted">Log in to track your progress.</div><div id="matchHistory" class="history-list"></div></article>
+</section>
+<section class="card"><h2 style="margin:0 0 5px">Profile rewards</h2><div class="muted" id="cosmeticsSummary">Unlock titles and profile themes by playing.</div><div class="field"><label for="profileTitle">Profile title</label><select id="profileTitle" disabled><option value="">Default</option></select></div><div class="field"><label for="profileTheme">Profile theme</label><select id="profileTheme" disabled><option value="default">Default</option></select></div><div class="badge-list" id="profileBadges"></div></section>
 <section class="card lookup"><h2 style="margin:0 0 8px">Global leaderboard</h2><div id="leaderboard" class="muted">Loading online leaderboard…</div></section>
 </div>
 <section class="hidden" id="chatView">
@@ -239,11 +270,13 @@ input,select{border-radius:12px;background:#100e16}
 <section class="player"><video id="myVideo" class="mirror" autoplay playsinline muted></video><span class="hand-status" id="handStatus">Waiting for camera…</span><span class="tag" id="myTag">You</span><span class="badge" id="myBadge">0</span></section>
 </div>
 <section class="battle-meter" aria-label="Live score share"><div class="battle-meter-labels"><span id="opponentPercent">Opponent 50%</span><span id="youPercent">You 50%</span></div><div class="battle-track" role="img" aria-label="Score share"><span class="battle-opponent" id="opponentShare" style="flex-basis:50%"></span><span class="battle-you" id="youShare" style="flex-basis:50%"></span></div></section>
+<div class="training-feedback" id="trainingFeedback" aria-live="polite">Training feedback: show your palm clearly to begin tracking.</div>
 <div class="countdown-overlay hidden" id="countdownOverlay" aria-live="assertive" aria-atomic="true"><div class="countdown-card"><p>The battle starts in</p><strong class="countdown-number" id="countdownNumber">3</strong><p>Get ready</p></div></div>
 </main>
 
 <div class="overlay hidden" id="auth"><div class="modal"><h1>Welcome to G Rank</h1><p class="muted">Your profile is saved on this browser.</p><div class="tabs"><button id="loginTab" class="selected">Log in</button><button id="createTab">Create account</button></div><form id="authForm"><div class="field"><label>Username</label><input id="username" maxlength="20" autocomplete="username" required></div><div class="field"><label>4-digit PIN</label><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div><div class="field hidden" id="confirmWrap"><label>Confirm PIN</label><input id="pinConfirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></div><p class="error" id="authError"></p><button class="primary full" id="authSubmit">Continue</button></form></div></div>
 <div class="overlay hidden" id="profileSettings"><div class="modal"><h2>Change username</h2><form id="renameForm"><div class="field"><label>New username</label><input id="newUsername" maxlength="20" autocomplete="username" required></div><p class="error" id="renameError"></p><button class="primary full" type="submit">Save username</button></form><button class="secondary full" id="switchAccount" type="button">Switch account</button><button class="secondary full" id="renameClose" type="button" style="margin-top:8px">Cancel</button></div></div>
+<div class="overlay hidden" id="accessibility"><div class="modal"><h2>Accessibility &amp; tracking</h2><div class="field"><label for="sensitivity">Movement sensitivity <span id="sensitivityValue">9.5 / 12</span></label><input id="sensitivity" type="range" min="2" max="12" step=".5" value="9.5"></div><label class="row"><span>Larger text</span><input id="largeText" type="checkbox" style="width:auto"></label><label class="row"><span>Reduced motion</span><input id="reducedMotion" type="checkbox" style="width:auto"></label><button class="primary full" id="accessibilityClose" type="button">Done</button></div></div>
 
 <div class="overlay hidden" id="how"><div class="modal how-modal">
 <h2>How to play G Rank</h2>
@@ -266,9 +299,10 @@ input,select{border-radius:12px;background:#100e16}
 <div class="rank-card"><span class="rank-number">7</span><b>Grand-master-baiter</b></div>
 </div>
 <div class="guide-grid">
-<div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 100 XP for a completed game and a 1,000 XP win bonus.</p></div>
+<div class="guide-box guide-green"><h3>Casual</h3><p>1v1 for 14.5 seconds. Casual matches do not change your rank. Earn 600 XP for a completed game and a 3,000 XP win bonus.</p></div>
 <div class="guide-box guide-orange"><h3>Ranked</h3><p>1v1 for 14.5 seconds. Compare reps to win and progress through the ranks and their five steps.</p></div>
-<div class="guide-box guide-blue"><h3>Private</h3><p>doesnt work</p></div>
+<div class="guide-box guide-blue"><h3>Casual: Duos</h3><p>Four players form two teams. Both teammates’ reps combine into a shared team score.</p></div>
+<div class="guide-box guide-blue"><h3>Private</h3><p>Create or join a room by its code. Players ready up; the host starts a 1v1 or 2v2 when everyone is ready.</p></div>
 <div class="guide-box"><h3>XP and levels</h3><p>Levels 1–3 require 4,000 XP each; later levels require 8,500 XP each. “99 [MAX]”.</p></div>
 </div>
 <p class="muted">Profiles used to log in are still stored in this browser. The global leaderboard stores public usernames and scores in Supabase; with public database write access, users can alter leaderboard records. Do not use this setup as secure authentication or trusted competitive scoring.</p>
@@ -277,7 +311,7 @@ input,select{border-radius:12px;background:#100e16}
 
 <div class="overlay hidden" id="private"><div class="modal"><h2>Private Battle</h2><div class="tabs"><button class="selected" id="joinTab">Join room</button><button id="hostTab">Create room</button></div><div id="joinPane"><div class="field"><label>3-digit room code</label><input id="joinCode" maxlength="3" inputmode="numeric" placeholder="123"></div><button class="primary full" id="joinRoom">Join room</button></div><div id="hostPane" class="hidden"><div class="field"><label>Team format</label><select id="format"><option value="2">1v1 (2 players)</option><option value="4">2v2 (4 players)</option></select></div><div class="field"><label>Round duration</label><select id="duration"><option value="10">10 seconds</option><option value="14.5" selected>14.5 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></div><button class="primary full" id="createRoom">Create room</button></div><button class="secondary full" style="margin-top:9px" id="privateClose">Cancel</button><p class="error" id="privateError"></p></div></div>
 <div class="overlay hidden" id="matching"><div class="modal" style="text-align:center"><div class="spinner"></div><h2 id="matchingTitle">Finding a match</h2><p class="muted" id="matchingText">Searching for an opponent…</p><button class="secondary" id="cancel">Cancel</button></div></div>
-<div class="overlay hidden" id="roomWaiting"><div class="modal" style="text-align:center"><h2>Private room</h2><div class="room-code" id="codeDisplay"></div><p class="muted" id="roomState">Waiting for players…</p><div class="spinner"></div><button class="secondary" id="roomLeave">Leave room</button></div></div>
+<div class="overlay hidden" id="roomWaiting"><div class="modal" style="text-align:center"><h2>Private room</h2><div class="room-code" id="codeDisplay"></div><p class="muted" id="roomState">Waiting for players…</p><ul class="room-roster" id="roomRoster"></ul><div class="room-actions"><button class="primary" id="roomReady" type="button">Ready up</button><button class="secondary" id="roomInvite" type="button">Invite friends</button></div><button class="secondary full" style="margin-top:9px" id="roomLeave">Leave room</button></div></div>
 <div class="overlay hidden" id="result"><div class="modal result"><div class="trophy" id="trophy">🍆🥒</div><h1 id="resultTitle">you are the better gooner</h1><p id="resultScore"></p><p class="xp" id="earned"></p><p class="rankup" id="rankEarned"></p><button class="primary full" id="returnMenu">Back to main menu</button></div></div>
 
 <script>
@@ -288,7 +322,7 @@ const RANKS=['Bronze Beater','Silver Swooner','Golden Gooner','Emerald Edger','D
 const SUPABASE_URL='https://pvezvjojpezaaebjtjzs.supabase.co';
 const SUPABASE_KEY='sb_publishable_lgmTTyY4Xiksshjv3Xo8Ng_zj5HqWwi';
 const TRACK_W=96,TRACK_H=72,PATCH_RADIUS=4,FALLBACK_MS=600,PATCH_TOLERANCE=75;
-const HAND_MOVE_PIXELS=4.5;
+let HAND_MOVE_PIXELS=4.5;
 
 let me=null,db=null,lobby=null,room=null,roomCode=null,isHost=false;
 let stream=null,peer=null,uid=crypto.randomUUID(),opponent=null;
@@ -302,6 +336,8 @@ let patch=null,patchPosition=null,previousMPPosition=null;
 let trackX=null,trackY=null,velocity={x:0,y:0},soloEndAt=0;
 let remoteAudioContext=null,remoteAnalyser=null,remoteMeterFrame=0;
 let remoteMeterData=null,remoteAudioStream=null,remoteAudioMuted=true;
+let roomPlayers=[],groupPlayers=[],roomScores={},roomReady=false,roomRoundStarted=false,roomStartTimer=null,roomJoinedAt=0;
+let repTimes=[],lastFeedbackAt=0,repStartedAt=0;
 
 const accounts=()=>{
   try{return JSON.parse(localStorage.getItem('grankProfiles')||'{}')}
@@ -326,8 +362,110 @@ function escapeHtml(s){
   }[c]));
 }
 
+function playerStats(){
+  if(!me)return null;
+  me.stats=me.stats||{};
+  me.stats.matches=Number(me.stats.matches)||0;
+  me.stats.wins=Number(me.stats.wins)||0;
+  me.stats.losses=Number(me.stats.losses)||0;
+  me.stats.reps=Number(me.stats.reps)||0;
+  me.stats.best=Number(me.stats.best)||0;
+  me.stats.history=Array.isArray(me.stats.history)?me.stats.history:[];
+  me.daily=me.daily||{};
+  if(me.daily.date!==new Date().toISOString().slice(0,10)){
+    me.daily={date:new Date().toISOString().slice(0,10),reps:0,rankedWins:0,claimedReps:false,claimedRanked:false};
+  }
+  me.cosmetics=me.cosmetics||{theme:'default',title:''};
+  return me.stats;
+}
+function renderFeatures(){
+  if(!me){
+    $('challengeList').innerHTML='<p class="muted">Log in to save challenge progress and earn XP.</p>';
+    $('statsSummary').textContent='Log in to track your progress.';
+    $('matchHistory').innerHTML='';
+    $('profileTitle').disabled=true;
+    $('profileTheme').disabled=true;
+    $('profileBadges').textContent='';
+    $('cosmeticsSummary').textContent='Log in and play to unlock titles and themes.';
+    return;
+  }
+  const stats=playerStats();
+  const daily=me.daily;
+  const goals=[
+    {key:'reps',title:'Score 20 reps',value:daily.reps,target:20,xp:400,claimed:daily.claimedReps},
+    {key:'ranked',title:'Win a ranked match',value:daily.rankedWins,target:1,xp:800,claimed:daily.claimedRanked}
+  ];
+  $('challengeList').innerHTML=goals.map(goal=>{
+    const percent=Math.min(100,goal.value/goal.target*100);
+    return `<div class="challenge-item"><div class="challenge-title"><b>${goal.title}</b><span>${goal.claimed?'Completed':`${Math.min(goal.value,goal.target)} / ${goal.target}`} · +${goal.xp} XP</span></div><div class="progress challenge-progress" role="progressbar" aria-label="${goal.title}" aria-valuemin="0" aria-valuemax="${goal.target}" aria-valuenow="${Math.min(goal.value,goal.target)}"><i style="width:${percent}%"></i></div></div>`;
+  }).join('');
+  $('statsSummary').innerHTML=`<div class="stat-grid"><div class="stat-item"><small>Matches</small><b>${stats.matches}</b></div><div class="stat-item"><small>Wins</small><b>${stats.wins}</b></div><div class="stat-item"><small>Losses</small><b>${stats.losses}</b></div><div class="stat-item"><small>Total reps</small><b>${stats.reps}</b></div><div class="stat-item"><small>Personal best</small><b>${stats.best}</b></div><div class="stat-item"><small>Win rate</small><b>${stats.matches?Math.round(stats.wins/stats.matches*100):0}%</b></div></div>`;
+  $('matchHistory').innerHTML=stats.history.slice(0,12).map(item=>
+    `<div class="row"><span>${escapeHtml(item.mode)} · ${escapeHtml(new Date(item.date).toLocaleDateString())}</span><b>${item.outcome==='win'?'Win':item.outcome==='loss'?'Loss':item.outcome==='draw'?'Draw':'Solo'} · ${item.score}–${item.against}</b></div>`
+  ).join('')||'<p class="muted">Your completed matches will appear here.</p>';
+
+  const titles=[['Newcomer',0],['Rep machine',100],['Winner',5],['Daily finisher',null]];
+  const availableTitles=titles.filter(([,threshold])=>threshold===0
+    ||(threshold===100&&stats.reps>=threshold)
+    ||(threshold===5&&stats.wins>=threshold)
+    ||(threshold===null&&(daily.claimedReps||daily.claimedRanked))
+  ).map(([title])=>title);
+  const themes=[['default','Default',0],['ocean','Ocean',5],['rose','Rose',10],['forest','Forest',100]];
+  const availableThemes=themes.filter(([, ,threshold])=>
+    threshold===0||(threshold===5&&stats.matches>=threshold)
+    ||(threshold===10&&stats.wins>=threshold)||(threshold===100&&stats.reps>=threshold)
+  );
+  $('profileTitle').disabled=false;
+  $('profileTheme').disabled=false;
+  $('profileTitle').innerHTML=availableTitles.map(title=>
+    `<option value="${escapeHtml(title)}">${escapeHtml(title)}</option>`
+  ).join('');
+  $('profileTheme').innerHTML=availableThemes.map(([value,label])=>
+    `<option value="${value}">${label}</option>`
+  ).join('');
+  $('profileTitle').value=availableTitles.includes(me.cosmetics.title)?me.cosmetics.title:availableTitles[0];
+  $('profileTheme').value=availableThemes.some(([value])=>value===me.cosmetics.theme)?me.cosmetics.theme:'default';
+  document.body.classList.remove('theme-ocean','theme-rose','theme-forest');
+  if(me.cosmetics.theme!=='default')document.body.classList.add(`theme-${me.cosmetics.theme}`);
+  $('cosmeticsSummary').textContent=`${me.cosmetics.title||'Newcomer'} · ${me.cosmetics.theme||'default'} theme`;
+  const badges=[];
+  if(stats.reps>=1)badges.push('First rep');
+  if(stats.wins>=1)badges.push('First victory');
+  if(stats.reps>=100)badges.push('Century');
+  if(daily.claimedReps||daily.claimedRanked)badges.push('Daily finisher');
+  $('profileBadges').textContent=badges.length?`Badges: ${badges.join(' · ')}`:'Badges: play to unlock your first badge';
+}
+function recordMatch({matchMode,won,tie,reps,against}){
+  if(!me)return;
+  const stats=playerStats();
+  const isSolo=matchMode==='solo';
+  stats.reps+=reps;
+  stats.best=Math.max(stats.best,reps);
+  if(!isSolo){
+    stats.matches++;
+    if(won)stats.wins++;
+    else if(!tie)stats.losses++;
+  }
+  stats.history.unshift({
+    date:new Date().toISOString(),
+    mode:matchMode,
+    outcome:isSolo?'solo':won?'win':tie?'draw':'loss',
+    score:reps,
+    against:Number(against)||0
+  });
+  stats.history=stats.history.slice(0,30);
+  const daily=me.daily;
+  daily.reps+=reps;
+  if(matchMode==='ranked'&&won)daily.rankedWins++;
+  let bonus=0;
+  if(!daily.claimedReps&&daily.reps>=20){daily.claimedReps=true;bonus+=400}
+  if(!daily.claimedRanked&&daily.rankedWins>=1){daily.claimedRanked=true;bonus+=800}
+  return bonus;
+}
+
 function refresh(){
   if(!me)return;
+  playerStats();
   const p=progress(me.xp);
   $('profileButton').textContent=`${me.username} · Lv ${levelText(me)}`;
   $('level').textContent=levelText(me);
@@ -344,6 +482,7 @@ function refresh(){
   const rankPercent=me.rank>=6?100:(Math.min(5,Math.max(1,me.step||1))/5)*100;
   $('rankbar').style.width=`${rankPercent}%`;
   $('rankbar').parentElement.setAttribute('aria-valuenow',String(Math.round(rankPercent)));
+  renderFeatures();
   renderBoard();
 }
 
@@ -493,6 +632,7 @@ $('authForm').onsubmit=async e=>{
   localStorage.setItem('grankRemember',JSON.stringify({name:key,hash:pinHash}));
   $('auth').classList.add('hidden');
   refresh();
+  if(inviteCode&&/^\d{3}$/.test(inviteCode))privateJoin(inviteCode,false,2,14.5);
   syncProfile(me).then(()=>{
     renderBoard();
     loadFriendships();
@@ -510,6 +650,44 @@ $('profileButton').onclick=()=>{
 };
 $('howOpen').onclick=()=>$('how').classList.remove('hidden');
 $('howClose').onclick=()=>$('how').classList.add('hidden');
+$('accessibilityOpen').onclick=()=>$('accessibility').classList.remove('hidden');
+$('accessibilityClose').onclick=()=>$('accessibility').classList.add('hidden');
+
+function accessibilityPreferences(){
+  try{return JSON.parse(localStorage.getItem('grankAccessibility')||'{}')}
+  catch{return{}}
+}
+function saveAccessibility(){
+  const prefs={
+    sensitivity:Number($('sensitivity').value),
+    largeText:$('largeText').checked,
+    reducedMotion:$('reducedMotion').checked
+  };
+  localStorage.setItem('grankAccessibility',JSON.stringify(prefs));
+  HAND_MOVE_PIXELS=14-prefs.sensitivity;
+  document.body.classList.toggle('large-text',prefs.largeText);
+  document.body.classList.toggle('reduce-motion',prefs.reducedMotion);
+  $('sensitivityValue').textContent=`${prefs.sensitivity} / 12`;
+}
+const savedAccessibility=accessibilityPreferences();
+$('sensitivity').value=String(savedAccessibility.sensitivity??9.5);
+$('largeText').checked=Boolean(savedAccessibility.largeText);
+$('reducedMotion').checked=Boolean(savedAccessibility.reducedMotion);
+for(const id of ['sensitivity','largeText','reducedMotion']){
+  $(id).addEventListener('input',saveAccessibility);
+  $(id).addEventListener('change',saveAccessibility);
+}
+saveAccessibility();
+$('profileTitle').onchange=()=>{
+  if(!me)return;
+  me.cosmetics={...me.cosmetics,title:$('profileTitle').value};
+  writeMe();
+};
+$('profileTheme').onchange=()=>{
+  if(!me)return;
+  me.cosmetics={...me.cosmetics,theme:$('profileTheme').value};
+  writeMe();
+};
 
 $('renameClose').onclick=()=>$('profileSettings').classList.add('hidden');
 $('switchAccount').onclick=()=>{
@@ -833,7 +1011,7 @@ function addSoloMode(){
 
   const style=document.createElement('style');
   style.textContent=`
-    .modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .modes{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
     .solo-mode .action{background:#000;color:#fff;border:1px solid #555}
     @media(max-width:720px){.modes{grid-template-columns:1fr}}
   `;
@@ -1121,6 +1299,7 @@ function scoreMovement(y){
     if(handCycleStartY-y>=HAND_MOVE_PIXELS){
       handPhase='up';
       handPeakY=y;
+      repStartedAt=Date.now();
       setHandStatus('Good — now move your hand down');
     }else{
       setHandStatus('Move your hand up');
@@ -1131,12 +1310,21 @@ function scoreMovement(y){
   handPeakY=Math.min(handPeakY??y,y);
   if(y-handPeakY>=HAND_MOVE_PIXELS){
     score++;
+    const now=Date.now();
+    repTimes.push(now);
+    repTimes=repTimes.filter(time=>now-time<=10000);
     setScore();
     handPhase='down';
     handCycleStartY=y;
     handPeakY=null;
+    const cadence=repTimes.length*6;
+    $('trainingFeedback').textContent=`Rep cadence: about ${cadence} reps/min. Good full movement — keep a steady rhythm.`;
     setHandStatus('Rep scored! Move your hand up again');
   }else{
+    if(repStartedAt&&Date.now()-repStartedAt>4500&&Date.now()-lastFeedbackAt>4500){
+      lastFeedbackAt=Date.now();
+      $('trainingFeedback').textContent='Incomplete rep: you reached the top; lower your hand far enough to complete the movement.';
+    }
     setHandStatus('Good — now move your hand down');
   }
 }
@@ -1144,6 +1332,10 @@ function scoreMovement(y){
 function setHandStatus(text){
   const status=$('handStatus');
   if(status)status.textContent=text;
+  const feedback=$('trainingFeedback');
+  if(feedback&&/tracking lost|show your hand|tracking could not load/i.test(text)){
+    feedback.textContent=`Tracking tip: ${text}. Keep your palm visible and well lit.`;
+  }
 }
 
 async function startSolo(){
@@ -1210,6 +1402,10 @@ function setScore(){
       payload:{type:'score',from:uid,score}
     }).catch(()=>{});
   }
+  if((mode==='private'&&format===4)||mode==='casual-duos'){
+    roomScores[uid]=score;
+    updateRoomScoreDisplay();
+  }
 }
 function setOtherScore(n){
   otherScore=n;
@@ -1217,9 +1413,35 @@ function setOtherScore(n){
   $('opBadge').textContent=n;
   updateBattleMeter();
 }
+function updateRoomScoreDisplay(){
+  const teamMode=(mode==='private'&&format===4)||mode==='casual-duos';
+  if(!teamMode)return;
+  const participants=mode==='casual-duos'?groupPlayers:roomPlayers;
+  const sorted=[...participants].sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const ownIndex=sorted.findIndex(player=>player.id===uid);
+  const ownTeam=ownIndex<0?0:ownIndex%2;
+  const own=sorted.filter((player,index)=>index%2===ownTeam);
+  const opposing=sorted.filter((player,index)=>index%2!==ownTeam);
+  const ownTotal=own.reduce((sum,player)=>sum+(Number(roomScores[player.id])||0),0);
+  const opposingTotal=opposing.reduce((sum,player)=>sum+(Number(roomScores[player.id])||0),0);
+  $('rightName').textContent=`Team ${ownTeam+1}`;
+    $('leftName').textContent=`Team ${2-ownTeam}`;
+  $('myTag').textContent=own.map(player=>player.username).join(' + ')||'Your team';
+  $('opTag').textContent=opposing.map(player=>player.username).join(' + ')||'Opposing team';
+  $('rightScore').textContent=ownTotal;
+  $('leftScore').textContent=opposingTotal;
+  $('myBadge').textContent=ownTotal;
+  $('opBadge').textContent=opposingTotal;
+  score=roomScores[uid]||0;
+  otherScore=opposingTotal;
+  updateBattleMeter();
+}
 function updateBattleMeter(){
-  const total=Math.max(0,Number(score)||0)+Math.max(0,Number(otherScore)||0);
-  const opponentShare=total===0?50:Math.round((Math.max(0,otherScore)/total)*100);
+  const teamMode=(mode==='private'&&format===4)||mode==='casual-duos';
+  const ownScore=teamMode?Number($('rightScore').textContent)||0:Number(score)||0;
+  const opposingScore=teamMode?Number($('leftScore').textContent)||0:Number(otherScore)||0;
+  const total=Math.max(0,ownScore)+Math.max(0,opposingScore);
+  const opponentShare=total===0?50:Math.round((Math.max(0,opposingScore)/total)*100);
   const youShare=100-opponentShare;
   $('opponentShare').style.flexBasis=`${opponentShare}%`;
   $('youShare').style.flexBasis=`${youShare}%`;
@@ -1235,6 +1457,15 @@ function displayArena(){
   $('leftName').textContent=opponent?.username||'Opponent';
   $('opTag').textContent=opponent?.username||'Opponent';
   $('idle').style.display='grid';
+  const teamMode=(mode==='private'&&format===4)||mode==='casual-duos';
+  $('idle').textContent=teamMode
+    ?'2v2 team match · scores update live'
+    :'Connecting to opponent…';
+  $('remoteMute').parentElement.style.display=teamMode?'none':'grid';
+  if(teamMode){
+    $('idle').style.display='grid';
+    updateRoomScoreDisplay();
+  }
 }
 async function send(payload){
   if(lobby){
@@ -1364,7 +1595,15 @@ async function setupPeer(){
 }
 async function signal(p){
   if(!p||p.from===uid)return;
-  if(p.type==='score'){setOtherScore(Number(p.score)||0);return}
+  if(p.type==='score'){
+    if((mode==='private'&&format===4)||mode==='casual-duos'){
+      roomScores[p.from]=Number(p.score)||0;
+      updateRoomScoreDisplay();
+    }else{
+      setOtherScore(Number(p.score)||0);
+    }
+    return;
+  }
   if(p.type==='start'){startRound(p.token,p.endAt,p.startAt);return}
   if(p.type==='end'){
     if(p.token===roundId)finishRound(true);
@@ -1393,6 +1632,9 @@ function startRound(token,endAt,startAt=Date.now()){
   active=false;
   score=0;
   otherScore=0;
+  roomScores={[uid]:0};
+  repTimes=[];
+  repStartedAt=0;
   handCycleStartY=null;
   handPeakY=null;
   handPhase='down';
@@ -1423,12 +1665,9 @@ function finishRound(remote){
   if(!active)return;
   active=false;
   clearInterval(clockTimer);
+  clockTimer=null;
   if(!remote)send({type:'end',token:roundId});
 
-  if(mode==='private'){
-    cleanupToMenu();
-    return;
-  }
   if(mode==='solo'){
     let best=Number(localStorage.getItem('grankSoloBest')||0);
     const record=score>best;
@@ -1436,23 +1675,35 @@ function finishRound(remote){
       best=score;
       localStorage.setItem('grankSoloBest',String(best));
     }
+    let challengeXp=0;
+    if(me){
+      challengeXp=recordMatch({matchMode:'solo',won:false,tie:true,reps:score,against:0})||0;
+      if(challengeXp)me.xp=(Number(me.xp)||0)+challengeXp;
+      writeMe();
+    }
     $('trophy').textContent='⏱️';
     $('resultTitle').textContent='Solo Challenge Complete';
     $('resultScore').textContent=`Your score: ${score}`;
-    $('earned').textContent=`Personal best: ${best}`;
+    $('earned').textContent=`Personal best: ${best}${challengeXp?` · +${challengeXp} challenge XP`:''}`;
     $('rankEarned').textContent=record?'New personal best!':'';
     $('result').classList.remove('hidden');
     return;
   }
 
-  
-  const won=score>otherScore;
-  const tie=score===otherScore;
+  const teamRound=(mode==='private'&&format===4)||mode==='casual-duos';
+  const displayScore=teamRound
+    ?Number($('rightScore').textContent)||0
+    :score;
+  const displayOther=teamRound
+    ?Math.max(0,Number($('leftScore').textContent)||0)
+    :otherScore;
+  const won=displayScore>displayOther;
+  const tie=displayScore===displayOther;
 const xp=mode==='casual'
   ?600+(won?3000:0)
   :mode==='ranked'
     ?(won?5000:tie?200:-200)
-    :200;
+    :mode==='private'?200:mode==='casual-duos'?600+(won?1500:0):200;
   
   let note='';
   
@@ -1485,12 +1736,19 @@ const xp=mode==='casual'
   }
 
   me.xp=Math.max(0,(Number(me.xp)||0)+xp);
-  
+  const challengeXp=recordMatch({
+    matchMode:mode,
+    won,
+    tie,
+    reps:score,
+    against:displayOther
+  })||0;
+  me.xp+=challengeXp;
   writeMe();
   $('trophy').textContent=won?'🏆':tie?'🤝':'🥊';
   $('resultTitle').textContent=won?'Victory':tie?'Draw':'Defeat';
-  $('resultScore').textContent=`${score} – ${otherScore}`;
-  $('earned').textContent=`+${xp.toLocaleString()} XP`;
+  $('resultScore').textContent=`${displayScore} – ${displayOther}`;
+  $('earned').textContent=`+${(xp+challengeXp).toLocaleString()} XP${challengeXp?` (${challengeXp} challenge bonus)`:''}`;
   $('rankEarned').textContent=note;
   $('result').classList.remove('hidden');
 }
@@ -1499,6 +1757,8 @@ function cleanupToMenu(){
   active=false;
   clearInterval(clockTimer);
   clockTimer=null;
+  if(roomStartTimer)clearInterval(roomStartTimer);
+  roomStartTimer=null;
   roundId=null;
   if(raf)cancelAnimationFrame(raf);
   raf=0;
@@ -1509,12 +1769,21 @@ function cleanupToMenu(){
   lobby=null;
   paired=false;
   opponent=null;
+  roomReady=false;
+  roomRoundStarted=false;
+  roomJoinedAt=0;
+  roomPlayers=[];
+  groupPlayers=[];
+  roomScores={};
+  roomCode=null;
 
   if(stream){
     stream.getTracks().forEach(t=>t.stop());
     stream=null;
   }
   $('myVideo').srcObject=null;
+  $('opVideo').srcObject=null;
+  $('idle').textContent='Connecting to opponent…';
   grayFrame=null;
   motionCanvas=null;
   motionContext=null;
@@ -1525,6 +1794,7 @@ function cleanupToMenu(){
   trackY=null;
   handCycleStartY=null;
   handPeakY=null;
+  repTimes=[];
   velocity={x:0,y:0};
   remoteAudioMuted=true;
   $('opVideo').muted=true;
@@ -1549,7 +1819,9 @@ function setOnline(modeName,n){
     ?'casualOnline'
     :modeName==='ranked'
       ?'rankedOnline'
-      :'privateOnline';
+      :modeName==='casual-duos'
+        ?'duosOnline'
+        :'privateOnline';
   $(id).textContent=`${n} online`;
 }
 async function publicQueue(which){
@@ -1571,11 +1843,43 @@ async function publicQueue(which){
 
     ch.on('presence',{event:'sync'},()=>{
       const ps=ch.presenceState();
-      const people=Object.entries(ps)
+      const current=Object.entries(ps)
         .map(([id,vals])=>({id,...(vals[0]||{})}))
-        .filter(p=>p.id!==uid);
+        .sort((a,b)=>a.id.localeCompare(b.id));
+      const people=current.filter(p=>p.id!==uid);
 
       setOnline(which,Object.keys(ps).length);
+      if(which==='casual-duos'){
+        const index=current.findIndex(player=>player.id===uid);
+        const groupStart=Math.floor(index/4)*4;
+        const group=current.slice(groupStart,groupStart+4);
+        if(index>=0&&group.length===4&&!paired){
+          groupPlayers=group;
+          roomScores={[uid]:0};
+          paired=true;
+          opponent={username:'Opposing team'};
+          $('matching').classList.add('hidden');
+          displayArena();
+          $('clock').textContent='Get ready…';
+          if(group[0].id===uid){
+            const token=crypto.randomUUID();
+            const startAt=Date.now()+3500;
+            const endAt=startAt+duration;
+            const payload={type:'group-start',token,startAt,endAt,players:group};
+            const broadcastStart=()=>{
+              if(lobby===ch)ch.send({type:'broadcast',event:'match',payload});
+            };
+            broadcastStart();
+            roomStartTimer=setInterval(broadcastStart,700);
+            setTimeout(()=>{
+              clearInterval(roomStartTimer);
+              roomStartTimer=null;
+              if(lobby===ch)startRound(token,endAt,startAt);
+            },2100);
+          }
+        }
+        return;
+      }
       if(!claimed&&people.length){
         const candidate=people.sort((a,b)=>a.id.localeCompare(b.id))[0];
         if(uid.localeCompare(candidate.id)<0){
@@ -1598,7 +1902,16 @@ async function publicQueue(which){
 
     ch.on('broadcast',{event:'match'},async({payload:p})=>{
       if(!p)return;
-      if(p.type==='invite'&&p.to===uid&&!claimed){
+      if(p.type==='group-start'&&which==='casual-duos'
+        &&p.players?.some(player=>player.id===uid)){
+        groupPlayers=p.players;
+        roomScores={[uid]:0};
+        paired=true;
+        opponent={username:'Opposing team'};
+        $('matching').classList.add('hidden');
+        displayArena();
+        startRound(p.token,p.endAt,p.startAt);
+      }else if(p.type==='invite'&&p.to===uid&&!claimed){
         claimed=true;
         opponent={id:p.from,username:p.username};
         ch.send({
@@ -1619,7 +1932,9 @@ async function publicQueue(which){
     });
 
     ch.on('broadcast',{event:'game'},({payload})=>{
-      if(payload?.from===opponent?.id)signal(payload);
+      if(which==='casual-duos'
+        ?groupPlayers.some(player=>player.id===payload?.from)
+        :payload?.from===opponent?.id)signal(payload);
     });
 
     const status=await ch.subscribe(async s=>{
@@ -1699,6 +2014,14 @@ async function privateJoin(code,asHost,players,seconds){
     isHost=asHost;
     format=Number(players);
     duration=Number(seconds)*1000;
+    roomJoinedAt=Date.now();
+    roomReady=false;
+    roomRoundStarted=false;
+    roomPlayers=[];
+    roomScores={[uid]:0};
+    $('roomReady').disabled=false;
+    $('roomReady').textContent='Ready up';
+    $('roomRoster').innerHTML='';
     $('private').classList.add('hidden');
     $('roomWaiting').classList.remove('hidden');
     $('codeDisplay').textContent=code;
@@ -1706,34 +2029,65 @@ async function privateJoin(code,asHost,players,seconds){
     await ensureDb();
     await camera();
 
-    let roomRoundStarted=false;
     lobby=db.channel(`grank-private-${code}`,{
       config:{broadcast:{self:false},presence:{key:uid}}
     });
     lobby.on('presence',{event:'sync'},()=>{
       const state=lobby.presenceState();
       const playersNow=Object.entries(state)
-        .map(([id,v])=>({id,...v[0]}));
-
-      $('roomState').textContent=`${playersNow.length} / ${format} players in room`;
+        .map(([id,v])=>({id,...(v[0]||{})}));
+      const host=playersNow.find(player=>player.host);
+      if(host){
+        format=Number(host.format)||format;
+        duration=Number(host.duration)||duration;
+      }
+      if(playersNow.length>format){
+        const newest=playersNow.reduce((latest,player)=>
+          Number(player.joined)>Number(latest.joined)
+            ||(Number(player.joined)===Number(latest.joined)&&player.id>latest.id)
+            ?player:latest
+        );
+        if(newest.id===uid){
+          alert('This private room is full.');
+          cleanupToMenu();
+          return;
+        }
+      }
+      roomPlayers=playersNow.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+      $('roomState').textContent=`${playersNow.length} / ${format} players · ${Math.round(duration/1000)} second round`;
+      $('roomRoster').innerHTML=roomPlayers.map((player,index)=>
+        `<li>${index%2===0?'Team 1':'Team 2'} · ${escapeHtml(player.username||'Player')}${player.id===uid?' (you)':''} ${player.ready?'✓ Ready':'· Not ready'}</li>`
+      ).join('');
       setOnline('private',Object.keys(state).length);
 
-      if(isHost&&playersNow.length===format&&!roomRoundStarted){
+      if(playersNow.length===format&&playersNow.every(player=>player.ready)
+        &&isHost&&!roomRoundStarted){
         roomRoundStarted=true;
         const token=crypto.randomUUID();
         const startAt=Date.now()+3000;
         const endAt=startAt+duration;
-        lobby.send({
-          type:'broadcast',
-          event:'room',
-          payload:{type:'start',token,startAt,endAt,players:format}
-        });
-        setTimeout(()=>startRound(token,endAt,startAt),150);
+        const activeLobby=lobby;
+        const payload={type:'start',token,startAt,endAt,players:format,duration};
+        const broadcastStart=()=>{
+          if(lobby===activeLobby){
+            activeLobby.send({type:'broadcast',event:'room',payload});
+          }
+        };
+        broadcastStart();
+        roomStartTimer=setInterval(broadcastStart,700);
+        setTimeout(()=>{
+          clearInterval(roomStartTimer);
+          roomStartTimer=null;
+          if(lobby===activeLobby)startRound(token,endAt,startAt);
+        },2100);
       }
     });
 
     lobby.on('broadcast',{event:'room'},({payload:p})=>{
-      if(p?.type==='start'&&p.players===format)startRound(p.token,p.endAt,p.startAt);
+      if(p?.type==='start'&&p.players===format){
+        duration=Number(p.duration)||duration;
+        startRound(p.token,p.endAt,p.startAt);
+      }
       if(p?.type==='end')cleanupToMenu();
     });
     lobby.on('broadcast',{event:'game'},({payload:p})=>signal(p));
@@ -1743,16 +2097,58 @@ async function privateJoin(code,asHost,players,seconds){
           username:me.username,
           host:isHost,
           format,
-          joined:Date.now()
+          duration,
+          ready:roomReady,
+          joined:roomJoinedAt
         });
       }
     });
   }catch(e){
-    $('privateError').textContent=e.message||'Could not join private room.';
-    $('roomWaiting').classList.add('hidden');
+    const message=e.message||'Could not join private room.';
     cleanupToMenu();
+    $('privateError').textContent=message;
+    $('private').classList.remove('hidden');
   }
 }
+$('roomReady').onclick=async()=>{
+  if(!lobby||active)return;
+  roomReady=!roomReady;
+  $('roomReady').textContent=roomReady?'Not ready':'Ready up';
+  $('roomState').textContent=roomReady?'Ready status updated. Waiting for all players…':'You are not ready.';
+  try{
+    await lobby.track({
+      username:me.username,
+      host:isHost,
+      format,
+      duration,
+      ready:roomReady,
+      joined:roomJoinedAt
+    });
+  }catch(e){
+    roomReady=!roomReady;
+    $('roomReady').textContent=roomReady?'Not ready':'Ready up';
+    $('roomState').textContent=`Could not update ready status: ${e.message||'connection error'}`;
+  }
+};
+$('roomInvite').onclick=async()=>{
+  if(!roomCode)return;
+  const inviteUrl=new URL(location.href);
+  inviteUrl.searchParams.set('room',roomCode);
+  const share={title:'Join my gRank private battle',text:`Join my gRank room ${roomCode}`,url:inviteUrl.href};
+  try{
+    if(navigator.share)await navigator.share(share);
+    else if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(inviteUrl.href);
+      $('roomState').textContent='Invite link copied. Send it directly to your friends.';
+    }else{
+      window.prompt('Copy this private room invite link:',inviteUrl.href);
+    }
+  }catch(e){
+    if(e.name!=='AbortError'){
+      $('roomState').textContent='Could not share the invite link. Copy the room code and send it to your friends.';
+    }
+  }
+};
 $('createRoom').onclick=()=>privateJoin(
   String(Math.floor(100+Math.random()*900)),
   true,
@@ -1775,8 +2171,15 @@ window.addEventListener('beforeunload',()=>{
 });
 
 addSoloMode();
+renderFeatures();
 login();
 renderBoard();
+const inviteCode=new URLSearchParams(location.search).get('room');
+if(inviteCode&&/^\d{3}$/.test(inviteCode)){
+  $('joinCode').value=inviteCode;
+  if(me)privateJoin(inviteCode,false,2,14.5);
+  else $('auth').classList.remove('hidden');
+}
 })();
 (function() {
   const banner = document.createElement('div');
