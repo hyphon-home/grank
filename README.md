@@ -46,6 +46,7 @@ Climb through seven ranks:
 - Shareable private-room invites for friends
 - Friend chat
 - Camera-based hand tracking
+- Sandboxed web viewer for sites that allow embedding (not a network proxy)
 - Opponent video and voice controls during matches
 - Daily rep and ranked-win challenges that grant XP
 - Personal match history, win/loss records, rep totals, and personal bests

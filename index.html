@@ -27,6 +27,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 .chat-message.mine{align-self:flex-end;background:#382b63}
 .chat-message small{display:block;font-size:11px}
 .chat-compose{display:flex;gap:8px}.chat-compose input{flex:1}
+.proxy-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.proxy-toolbar>div{min-width:0;overflow-wrap:anywhere}
+.proxy-frame{display:block;width:100%;min-height:70vh;border:1px solid var(--line);border-radius:16px;background:#fff}
 .card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:19px}
 .overview{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .summary{display:flex;justify-content:space-between;gap:18px}
@@ -230,7 +233,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{sc
 <div class="shell" id="menu">
 <header class="top">
 <div>g<b class="logo">Rank</b></div>
-<nav class="main-tabs"><button class="secondary selected" id="homeTab" type="button">Home</button><button class="secondary" id="chatTab" type="button">Chat</button><button class="secondary" id="accessibilityOpen" type="button">Settings</button></nav>
+<nav class="main-tabs"><button class="secondary selected" id="homeTab" type="button">Home</button><button class="secondary" id="chatTab" type="button">Chat</button><button class="secondary" id="proxyTab" type="button">Proxy</button><button class="secondary" id="accessibilityOpen" type="button">Settings</button></nav>
 <div class="top-search"><input id="profileSearch" placeholder="Search players" aria-label="Search profiles"><button class="secondary" id="profileSearchButton" type="button">Search</button></div>
 <button class="profile" id="profileButton">Log in</button>
 </header>
@@ -261,6 +264,11 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{sc
 <section class="card chat-panel"><h2 id="chatTitle">Choose a friend to chat</h2><div class="chat-messages" id="chatMessages" aria-live="polite"><p class="muted">Your conversations will appear here.</p></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="1000" placeholder="Write a message" aria-label="Write a message" disabled><button class="primary" id="sendMessage" disabled>Send</button></form></section>
 </div>
 </section>
+<section class="hidden" id="proxyView">
+<div class="card proxy-toolbar"><div><h1 style="margin:0">Web viewer</h1><p class="muted" id="proxyAddress" style="margin:4px 0 0">Choose a website to view.</p></div><button class="secondary" id="proxyChange" type="button">Choose website</button></div>
+<iframe class="proxy-frame" id="proxyFrame" title="Website viewer" sandbox="allow-forms allow-scripts allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe>
+<p class="muted">This is a sandboxed browser frame, not a network proxy. Some websites block embedding and cannot be viewed here.</p>
+</section>
 </div>
 
 <main class="arena hidden" id="arena">
@@ -277,6 +285,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{sc
 <div class="overlay hidden" id="auth"><div class="modal"><h1>Welcome to G Rank</h1><p class="muted">Your profile is saved on this browser.</p><div class="tabs"><button id="loginTab" class="selected">Log in</button><button id="createTab">Create account</button></div><form id="authForm"><div class="field"><label>Username</label><input id="username" maxlength="20" autocomplete="username" required></div><div class="field"><label>4-digit PIN</label><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div><div class="field hidden" id="confirmWrap"><label>Confirm PIN</label><input id="pinConfirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></div><p class="error" id="authError"></p><button class="primary full" id="authSubmit">Continue</button></form></div></div>
 <div class="overlay hidden" id="profileSettings"><div class="modal"><h2>Change username</h2><form id="renameForm"><div class="field"><label>New username</label><input id="newUsername" maxlength="20" autocomplete="username" required></div><p class="error" id="renameError"></p><button class="primary full" type="submit">Save username</button></form><button class="secondary full" id="switchAccount" type="button">Switch account</button><button class="secondary full" id="renameClose" type="button" style="margin-top:8px">Cancel</button></div></div>
 <div class="overlay hidden" id="accessibility"><div class="modal"><h2>Accessibility &amp; tracking</h2><div class="field"><label for="sensitivity">Movement sensitivity <span id="sensitivityValue">9.5 / 12</span></label><input id="sensitivity" type="range" min="2" max="12" step=".5" value="9.5"></div><label class="row"><span>Larger text</span><input id="largeText" type="checkbox" style="width:auto"></label><label class="row"><span>Reduced motion</span><input id="reducedMotion" type="checkbox" style="width:auto"></label><button class="primary full" id="accessibilityClose" type="button">Done</button></div></div>
+<div class="overlay hidden" id="proxyPrompt"><div class="modal"><h2>Open a website</h2><p class="muted">Enter a website address. Pages that block embedding may not appear in this viewer.</p><form id="proxyForm"><div class="field"><label for="proxyUrl">Website address</label><input id="proxyUrl" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com" required></div><p class="error" id="proxyError" role="alert"></p><div class="room-actions"><button class="secondary" id="proxyCancel" type="button">Cancel</button><button class="primary" type="submit">Open website</button></div></form></div></div>
 
 <div class="overlay hidden" id="how"><div class="modal how-modal">
 <h2>How to play G Rank</h2>
@@ -985,15 +994,19 @@ $('chatForm').onsubmit=async e=>{
 function showHome(){
   $('homeView').classList.remove('hidden');
   $('chatView').classList.add('hidden');
+  $('proxyView').classList.add('hidden');
   $('homeTab').classList.add('selected');
   $('chatTab').classList.remove('selected');
+  $('proxyTab').classList.remove('selected');
   if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null}
 }
 function showChat(){
   $('homeView').classList.add('hidden');
   $('chatView').classList.remove('hidden');
+  $('proxyView').classList.add('hidden');
   $('homeTab').classList.remove('selected');
   $('chatTab').classList.add('selected');
+  $('proxyTab').classList.remove('selected');
   loadFriendships();
   if(activeChat){
     loadMessages();
@@ -1001,6 +1014,45 @@ function showChat(){
     chatPollTimer=setInterval(loadMessages,4000);
   }
 }
+function showProxy(){
+  $('homeView').classList.add('hidden');
+  $('chatView').classList.add('hidden');
+  $('proxyView').classList.remove('hidden');
+  $('homeTab').classList.remove('selected');
+  $('chatTab').classList.remove('selected');
+  $('proxyTab').classList.add('selected');
+  if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null}
+}
+function openProxyPrompt(){
+  $('proxyError').textContent='';
+  $('proxyUrl').value=proxyUrl;
+  $('proxyPrompt').classList.remove('hidden');
+  $('proxyUrl').focus();
+}
+let proxyUrl='';
+$('proxyForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const entered=$('proxyUrl').value.trim();
+  const address=/^https?:\/\//i.test(entered)||/^[a-z][a-z\d+.-]*:\/\//i.test(entered)?entered:`https://${entered}`;
+  let url;
+  try{url=new URL(address)}
+  catch{
+    $('proxyError').textContent='Enter a valid website address.';
+    return;
+  }
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password){
+    $('proxyError').textContent='Use a website address that starts with http:// or https://.';
+    return;
+  }
+  proxyUrl=url.href;
+  $('proxyAddress').textContent=proxyUrl;
+  $('proxyFrame').src=proxyUrl;
+  $('proxyPrompt').classList.add('hidden');
+  showProxy();
+});
+$('proxyTab').onclick=openProxyPrompt;
+$('proxyChange').onclick=openProxyPrompt;
+$('proxyCancel').onclick=()=>$('proxyPrompt').classList.add('hidden');
 $('homeTab').onclick=showHome;
 $('chatTab').onclick=showChat;
 
