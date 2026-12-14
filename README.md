@@ -17,11 +17,14 @@ Get as many reps as you can in 10 seconds. No login required. Your personal best
 ### Casual Battle
 Play a quick match against another player. Casual games don’t affect your rank.
 
+### Casual: Duos
+Join a 2v2 casual match and combine reps with your teammate. Team matchmaking needs four players in the same queue.
+
 ### Ranked Battle
 Compete against another player and work your way up the ranks. Wins advance your progress; repeated losses can cause you to drop a rank.
 
 ### Private Battle
-Private rooms are shown in the game, but **private battles are not currently working**.
+Create a 1v1 or 2v2 room, share its invite link or code with friends, and ready up. The host starts the round when every player in the room is ready.
 
 ## Ranks
 
@@ -40,15 +43,15 @@ Climb through seven ranks:
 - Player profiles with levels, XP, and rank
 - Global leaderboard
 - Player search and friend requests
+- Shareable private-room invites for friends
 - Friend chat
 - Camera-based hand tracking
 - Opponent video and voice controls during matches
-
-## Coming Soon
-
-- Working private battles
-- More ways to play and compete
-- Improvements to matchmaking and the overall game experience
+- Daily rep and ranked-win challenges that grant XP
+- Personal match history, win/loss records, rep totals, and personal bests
+- Rep cadence and hand-tracking feedback
+- Adjustable movement sensitivity, larger text, and reduced motion
+- Unlockable profile titles, themes, and badges
 
 ## Getting Started
 
