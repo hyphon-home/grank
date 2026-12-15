@@ -265,9 +265,9 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{sc
 </div>
 </section>
 <section class="hidden" id="proxyView">
-<div class="card proxy-toolbar"><div><h1 style="margin:0">Web viewer</h1><p class="muted" id="proxyAddress" style="margin:4px 0 0">Choose a website to view.</p></div><button class="secondary" id="proxyChange" type="button">Choose website</button></div>
-<iframe class="proxy-frame" id="proxyFrame" title="Website viewer" sandbox="allow-forms allow-scripts allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe>
-<p class="muted">This is a sandboxed browser frame, not a network proxy. Some websites block embedding and cannot be viewed here.</p>
+<div class="card proxy-toolbar"><div><h1 style="margin:0">Google</h1><p class="muted" style="margin:4px 0 0">Search Google in the embedded page.</p></div></div>
+<iframe class="proxy-frame" id="proxyFrame" title="Google" sandbox="allow-forms allow-scripts allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe>
+<p class="muted">If Google does not load here, <a href="https://www.google.com/" target="_blank" rel="noopener noreferrer">open Google in a new tab</a>.</p>
 </section>
 </div>
 
@@ -285,8 +285,6 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{sc
 <div class="overlay hidden" id="auth"><div class="modal"><h1>Welcome to G Rank</h1><p class="muted">Your profile is saved on this browser.</p><div class="tabs"><button id="loginTab" class="selected">Log in</button><button id="createTab">Create account</button></div><form id="authForm"><div class="field"><label>Username</label><input id="username" maxlength="20" autocomplete="username" required></div><div class="field"><label>4-digit PIN</label><input id="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div><div class="field hidden" id="confirmWrap"><label>Confirm PIN</label><input id="pinConfirm" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"></div><p class="error" id="authError"></p><button class="primary full" id="authSubmit">Continue</button></form></div></div>
 <div class="overlay hidden" id="profileSettings"><div class="modal"><h2>Change username</h2><form id="renameForm"><div class="field"><label>New username</label><input id="newUsername" maxlength="20" autocomplete="username" required></div><p class="error" id="renameError"></p><button class="primary full" type="submit">Save username</button></form><button class="secondary full" id="switchAccount" type="button">Switch account</button><button class="secondary full" id="renameClose" type="button" style="margin-top:8px">Cancel</button></div></div>
 <div class="overlay hidden" id="accessibility"><div class="modal"><h2>Accessibility &amp; tracking</h2><div class="field"><label for="sensitivity">Movement sensitivity <span id="sensitivityValue">9.5 / 12</span></label><input id="sensitivity" type="range" min="2" max="12" step=".5" value="9.5"></div><label class="row"><span>Larger text</span><input id="largeText" type="checkbox" style="width:auto"></label><label class="row"><span>Reduced motion</span><input id="reducedMotion" type="checkbox" style="width:auto"></label><button class="primary full" id="accessibilityClose" type="button">Done</button></div></div>
-<div class="overlay hidden" id="proxyPrompt"><div class="modal"><h2>Open a website</h2><p class="muted">Enter a website address. Pages that block embedding may not appear in this viewer.</p><form id="proxyForm"><div class="field"><label for="proxyUrl">Website address</label><input id="proxyUrl" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com" required></div><p class="error" id="proxyError" role="alert"></p><div class="room-actions"><button class="secondary" id="proxyCancel" type="button">Cancel</button><button class="primary" type="submit">Open website</button></div></form></div></div>
-
 <div class="overlay hidden" id="how"><div class="modal how-modal">
 <h2>How to play G Rank</h2>
 <p class="muted">One completed up-and-down hand movement is one rep. Keep your palm in view of the camera for the whole movement.</p>
@@ -1018,41 +1016,13 @@ function showProxy(){
   $('homeView').classList.add('hidden');
   $('chatView').classList.add('hidden');
   $('proxyView').classList.remove('hidden');
+  if(!$('proxyFrame').hasAttribute('src')) $('proxyFrame').src='https://www.google.com/webhp?igu=1';
   $('homeTab').classList.remove('selected');
   $('chatTab').classList.remove('selected');
   $('proxyTab').classList.add('selected');
   if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null}
 }
-function openProxyPrompt(){
-  $('proxyError').textContent='';
-  $('proxyUrl').value=proxyUrl;
-  $('proxyPrompt').classList.remove('hidden');
-  $('proxyUrl').focus();
-}
-let proxyUrl='';
-$('proxyForm').addEventListener('submit',event=>{
-  event.preventDefault();
-  const entered=$('proxyUrl').value.trim();
-  const address=/^https?:\/\//i.test(entered)||/^[a-z][a-z\d+.-]*:\/\//i.test(entered)?entered:`https://${entered}`;
-  let url;
-  try{url=new URL(address)}
-  catch{
-    $('proxyError').textContent='Enter a valid website address.';
-    return;
-  }
-  if(!['http:','https:'].includes(url.protocol)||url.username||url.password){
-    $('proxyError').textContent='Use a website address that starts with http:// or https://.';
-    return;
-  }
-  proxyUrl=url.href;
-  $('proxyAddress').textContent=proxyUrl;
-  $('proxyFrame').src=proxyUrl;
-  $('proxyPrompt').classList.add('hidden');
-  showProxy();
-});
-$('proxyTab').onclick=openProxyPrompt;
-$('proxyChange').onclick=openProxyPrompt;
-$('proxyCancel').onclick=()=>$('proxyPrompt').classList.add('hidden');
+$('proxyTab').onclick=showProxy;
 $('homeTab').onclick=showHome;
 $('chatTab').onclick=showChat;
 
